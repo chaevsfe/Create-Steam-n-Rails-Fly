@@ -10,6 +10,8 @@
 
 package com.railwayteam.railways.fabric_mixin;
 
+import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.mojang.serialization.Dynamic;
 import com.railwayteam.railways.base.datafix.CRReferences;
 import com.railwayteam.railways.base.datafixerapi.DataFixesInternals;
@@ -46,11 +48,30 @@ public abstract class MixinSavedDataStorage {
         if (!railways$isCreateTracks(path) || cir.getReturnValue() == null)
             return;
 
-        CompoundTag fixed = (CompoundTag) DataFixesInternals.get().updateWithAllFixers(
+        cir.setReturnValue(railways$updateWithAllFixers(cir.getReturnValue()));
+    }
+
+    @WrapMethod(
+        method = "readTagFromDisk(Ljava/nio/file/Path;Lnet/minecraft/util/datafix/DataFixTypes;I)Lnet/minecraft/nbt/CompoundTag;"
+    )
+    private CompoundTag railways$updateCreateTracksAfterReturn(
+        Path path,
+        @Nullable DataFixTypes dataFixType,
+        int targetVersion,
+        Operation<CompoundTag> original
+    ) {
+        CompoundTag tag = original.call(path, dataFixType, targetVersion);
+        if (!railways$isCreateTracks(path) || tag == null)
+            return tag;
+        return railways$updateWithAllFixers(tag);
+    }
+
+    @Unique
+    private static CompoundTag railways$updateWithAllFixers(CompoundTag tag) {
+        return (CompoundTag) DataFixesInternals.get().updateWithAllFixers(
             CRReferences.SAVED_DATA_CREATE_TRACKS,
-            new Dynamic<>(NbtOps.INSTANCE, cir.getReturnValue())
+            new Dynamic<>(NbtOps.INSTANCE, tag)
         ).getValue();
-        cir.setReturnValue(fixed);
     }
 
     @Unique
