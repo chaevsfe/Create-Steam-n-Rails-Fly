@@ -58,9 +58,11 @@ projects, kept here under each project's own licence:
 Sound
 -----
 assets/railways/sounds/handcar_cogs.ogg is upstream Steam 'n' Rails' mono
-conversion of Create's cogs sound (create:cogs, by the Create Team; licence
-text: licenses/Create-LICENSE), made in upstream commit 0c6b86f for version
-1.7.3 and shipped unchanged.
+conversion of Create's cogs sound (create:cogs, by the Create Team), made in
+upstream commit 0c6b86f for version 1.7.3 and shipped unchanged. Create's
+assets, this sound among them, are All Rights Reserved by The Create Team /
+The Creators of Create, not under the MIT License that covers Create's code
+(licence text: licenses/Create-LICENSE).
 
 Bundled library: MixinExtras 0.5.3 by LlamaLad7, MIT; its licence travels
 inside META-INF/jars/mixinextras-fabric-0.5.3.jar.
