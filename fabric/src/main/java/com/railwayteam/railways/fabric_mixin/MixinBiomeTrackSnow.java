@@ -20,6 +20,7 @@ package com.railwayteam.railways.fabric_mixin;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.railwayteam.railways.content.custom_tracks.casing.TrackSnowWeather;
 import com.zurrtum.create.content.trains.track.TrackBlock;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.state.BlockState;
@@ -33,6 +34,6 @@ public abstract class MixinBiomeTrackSnow {
         at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/state/BlockState;isAir()Z")
     )
     private boolean railways$snowSettlesOnTracks(BlockState state, Operation<Boolean> original) {
-        return original.call(state) || state.getBlock() instanceof TrackBlock;
+        return original.call(state) || (state.getBlock() instanceof TrackBlock && TrackSnowWeather.isActive());
     }
 }
