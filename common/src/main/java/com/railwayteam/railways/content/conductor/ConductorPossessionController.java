@@ -10,6 +10,8 @@
 
 package com.railwayteam.railways.content.conductor;
 
+import com.railwayteam.railways.compat.Mods;
+import com.railwayteam.railways.compat.tweakeroo.TweakerooCompat;
 import com.railwayteam.railways.registry.CRPackets;
 import com.railwayteam.railways.util.packet.CameraMovePacket;
 import com.railwayteam.railways.util.packet.ClientPacketHandlers;
@@ -102,7 +104,7 @@ public class ConductorPossessionController {
 						conductor.getYRot(), conductor.getXRot(), conductor.onGround()));
 				}
 			}
-		} else if (wasMounted) {
+		} else if (wasMounted && !Mods.TWEAKEROO.runIfInstalled(() -> TweakerooCompat::inFreecam).orElse(false)) {
 			wasMounted = false;
 			positionReminder = 0;
 			dismount();
