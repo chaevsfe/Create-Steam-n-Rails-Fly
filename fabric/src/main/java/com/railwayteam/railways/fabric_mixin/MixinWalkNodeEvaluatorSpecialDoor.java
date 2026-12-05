@@ -1,0 +1,43 @@
+/*
+ * Steam 'n' Rails
+ * Copyright (c) 2022-2024 The Railways Team
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU Lesser General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU Lesser General Public License for more details.
+ *
+ * You should have received a copy of the GNU Lesser General Public License
+ * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ */
+
+package com.railwayteam.railways.fabric_mixin;
+
+import com.railwayteam.railways.content.extended_sliding_doors.SlidingDoorMode;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.pathfinder.PathType;
+import net.minecraft.world.level.pathfinder.WalkNodeEvaluator;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+
+@Mixin(WalkNodeEvaluator.class)
+public abstract class MixinWalkNodeEvaluatorSpecialDoor {
+    @Inject(
+        method = "getPathTypeFromState(Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/core/BlockPos;)Lnet/minecraft/world/level/pathfinder/PathType;",
+        at = @At("RETURN"),
+        cancellable = true
+    )
+    private static void railways$specialDoorsAreIron(BlockGetter level, BlockPos pos, CallbackInfoReturnable<PathType> cir) {
+        if (cir.getReturnValue() == PathType.DOOR_WOOD_CLOSED && level.getBlockEntity(pos) instanceof SlidingDoorMode.IHasDoorMode doorMode
+            && doorMode.railways$getSlidingDoorMode() == SlidingDoorMode.SPECIAL)
+            cir.setReturnValue(PathType.DOOR_IRON_CLOSED);
+    }
+}
