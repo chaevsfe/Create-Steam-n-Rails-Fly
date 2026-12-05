@@ -42,6 +42,8 @@ import com.zurrtum.create.content.trains.station.GlobalStation;
 import com.zurrtum.create.infrastructure.packet.s2c.AddTrainPacket;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.Containers;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import org.apache.commons.lang3.mutable.MutableObject;
@@ -243,7 +245,31 @@ public class TrainUtils {
         frontTrain.carriages.forEach(carriage -> carriage.forEachPresentEntity(
             cce -> CRPackets.PACKETS.sendTo(allPlayers, new CarriageContraptionEntityUpdatePacket(cce, frontTrain))));
 
+        combineSchedules(frontTrain, backTrain, itemDropPos, itemDropLevel);
         return frontTrain;
+    }
+
+    private static void combineSchedules(Train frontTrain, Train backTrain, Vec3 itemDropPos, Level itemDropLevel) {
+        if (backTrain.runtime.getSchedule() == null)
+            return;
+        if (frontTrain.runtime.getSchedule() != null && !frontTrain.runtime.completed) {
+            dropSchedule(backTrain, itemDropPos, itemDropLevel);
+            return;
+        }
+        if (frontTrain.runtime.getSchedule() != null)
+            dropSchedule(frontTrain, itemDropPos, itemDropLevel);
+
+        backTrain.navigation.cancelNavigation();
+        ScheduleRuntime runtime = backTrain.runtime;
+        runtime.transitInterrupted();
+        runtime.train = frontTrain;
+        frontTrain.runtime = runtime;
+        backTrain.runtime = new ScheduleRuntime(backTrain);
+    }
+
+    private static void dropSchedule(Train train, Vec3 pos, Level level) {
+        ItemStack stack = train.runtime.returnSchedule(level.registryAccess());
+        Containers.dropItemStack(level, pos.x, pos.y, pos.z, stack);
     }
 
     public static boolean allCarriagesLoaded(Train train) {
