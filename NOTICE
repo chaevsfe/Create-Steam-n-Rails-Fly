@@ -55,6 +55,13 @@ projects, kept here under each project's own licence:
     LGPL-3.0: the custom hitbox outlines in IHasCustomOutline. Licence text:
     LICENSE.
 
+Sound
+-----
+assets/railways/sounds/handcar_cogs.ogg is upstream Steam 'n' Rails' mono
+conversion of Create's cogs sound (create:cogs, by the Create Team; licence
+text: licenses/Create-LICENSE), made in upstream commit 0c6b86f for version
+1.7.3 and shipped unchanged.
+
 Bundled library: MixinExtras 0.5.3 by LlamaLad7, MIT; its licence travels
 inside META-INF/jars/mixinextras-fabric-0.5.3.jar.
 
