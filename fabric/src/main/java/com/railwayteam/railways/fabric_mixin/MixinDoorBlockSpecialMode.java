@@ -32,7 +32,7 @@ public abstract class MixinDoorBlockSpecialMode {
     @Inject(method = "isWoodenDoor(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;)Z", at = @At("RETURN"), cancellable = true)
     private static void railways$specialDoorsAreNotWooden(Level level, BlockPos pos, CallbackInfoReturnable<Boolean> cir) {
         if (cir.getReturnValueZ() && level.getBlockEntity(pos) instanceof SlidingDoorMode.IHasDoorMode doorMode
-            && doorMode.railways$getSlidingDoorMode() == SlidingDoorMode.SPECIAL)
+            && !doorMode.railways$getSlidingDoorMode().canOpenManually())
             cir.setReturnValue(false);
     }
 }

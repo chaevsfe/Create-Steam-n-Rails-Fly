@@ -37,7 +37,7 @@ public abstract class MixinWalkNodeEvaluatorSpecialDoor {
     )
     private static void railways$specialDoorsAreIron(BlockGetter level, BlockPos pos, CallbackInfoReturnable<PathType> cir) {
         if (cir.getReturnValue() == PathType.DOOR_WOOD_CLOSED && level.getBlockEntity(pos) instanceof SlidingDoorMode.IHasDoorMode doorMode
-            && doorMode.railways$getSlidingDoorMode() == SlidingDoorMode.SPECIAL)
+            && !doorMode.railways$getSlidingDoorMode().canOpenManually())
             cir.setReturnValue(PathType.DOOR_IRON_CLOSED);
     }
 }
