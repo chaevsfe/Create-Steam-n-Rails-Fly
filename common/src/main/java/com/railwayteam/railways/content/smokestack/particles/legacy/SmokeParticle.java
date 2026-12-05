@@ -26,10 +26,14 @@ import net.minecraft.client.particle.ParticleProvider;
 import net.minecraft.client.particle.SimpleAnimatedParticle;
 import net.minecraft.client.particle.SpriteSet;
 import net.minecraft.client.renderer.LevelRenderer;
+import net.minecraft.client.renderer.state.level.QuadParticleRenderState;
 import net.minecraft.core.BlockPos;
+import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import org.jetbrains.annotations.NotNull;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
 
 public class SmokeParticle extends SimpleAnimatedParticle {
 
@@ -93,6 +97,21 @@ public class SmokeParticle extends SimpleAnimatedParticle {
 		this.move(this.xd, this.yd, this.zd);
 		if (this.age >= this.lifetime - 100 && this.alpha > 0.01f) {
 			this.alpha -= 0.015f;
+		}
+	}
+
+	@Override
+	protected void extractRotatedQuad(QuadParticleRenderState state, Quaternionf rotation, float x, float y, float z, float partialTicks) {
+		super.extractRotatedQuad(state, rotation, x, y, z, partialTicks);
+		if (!CRConfigs.client().thickerSmoke.get())
+			return;
+		float size = getQuadSize(partialTicks);
+		int color = ARGB.colorFromFloat(alpha * 0.75f, rCol, gCol, bCol);
+		int light = getLightCoords(partialTicks);
+		for (float depth : new float[] {0.3f, -0.3f}) {
+			Vector3f offset = new Vector3f(0.0f, 0.0f, depth).rotate(rotation).mul(size);
+			state.add(getLayer(), x + offset.x(), y + offset.y(), z + offset.z(), rotation.x, rotation.y, rotation.z, rotation.w,
+				size * 0.5f, getU0(), getU1(), getV0(), getV1(), color, light);
 		}
 	}
 
