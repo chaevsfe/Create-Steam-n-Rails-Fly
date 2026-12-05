@@ -132,6 +132,7 @@
     "MixinTrainRelocationPacketShadow",
     "MixinTrainRelocator",
     "MixinTrainShadow",
+    "MixinTrainStatusPosition",
     "MixinTrainWaypoint",
     "MixinTravellingPoint",
     "conductor_possession.ChunkMapMixin",
