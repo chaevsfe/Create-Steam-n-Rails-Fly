@@ -20,11 +20,26 @@ package com.railwayteam.railways.content.extended_sliding_doors;
 
 import com.zurrtum.create.content.decoration.slidingDoor.SlidingDoorBlockEntity;
 import com.zurrtum.create.foundation.blockEntity.behaviour.scrollValue.ServerScrollOptionBehaviour;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 
 public final class SlidingDoorModeServerBehaviour extends ServerScrollOptionBehaviour<SlidingDoorMode> {
     public SlidingDoorModeServerBehaviour(SlidingDoorBlockEntity blockEntity) {
         super(SlidingDoorMode.class, blockEntity);
+    }
+
+    @Override
+    public void setValue(int value) {
+        int before = this.value;
+        super.setValue(value);
+        if (this.value != before && getLevel() instanceof ServerLevel level) {
+            BlockPos pos = getPos();
+            BlockState state = level.getBlockState(pos);
+            level.sendBlockUpdated(pos, state, state, Block.UPDATE_ALL);
+        }
     }
 
     @Override
