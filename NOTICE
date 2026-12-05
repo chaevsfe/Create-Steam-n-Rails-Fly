@@ -64,6 +64,70 @@ assets, this sound among them, are All Rights Reserved by The Create Team /
 The Creators of Create, not under the MIT License that covers Create's code
 (licence text: licenses/Create-LICENSE).
 
+Textures and models
+-------------------
+Some of upstream Steam 'n' Rails' textures and models are Create's or are
+edited from Create's. Create's assets are All Rights Reserved by The Create
+Team / The Creators of Create, not under the MIT License that covers Create's
+code (licence text: licenses/Create-LICENSE), and the parts that come from
+Create stay under those terms:
+  - under assets/railways/textures/block/bogeys/standard/: bogey_top.png,
+    shared/frame.png, medium/shared/frame2.png and medium/shared/axis_top.png,
+    the same images as Create's bogey/top, bogey/frame, bogey/frame2 and
+    axis_top textures; top_invisible.png, edited from Create's bogey/top
+    texture; and the freight, heavyweight, modern, radial, single axle and
+    Y25 bogey textures and shared/trailing_bogey_base.png, which hold parts of
+    Create's bogey textures, as do the wide bogeys' default frame, scotch yoke
+    broad piston and trailing base, block/monorail/monorail_bogey.png and
+    assets/railways/models/block/bogey/large/wheels/wheel.png;
+  - many of the track textures for the wood types, in assets/railways/ and in
+    the namespaces of the mods whose woods they use: the track and incomplete
+    track items, recoloured from Create's, and the standard track blocks and
+    the tieless portal track, which keep Create's rails;
+  - the track switch and track coupler indicators, edited from Create's track
+    signal and track station indicators; the coupler boxes, edited from
+    Create's observer box; the bench cart and jukebox cart items, edited from
+    Create's minecart contraption item; the remote lens, edited from Create's
+    incomplete precision mechanism; block/fuel_tank_window_single.png,
+    recoloured from Create's creative fluid tank window; the flywheel textures
+    of the locomotive palettes (block/palettes/<colour>/flywheel.png),
+    recoloured from Create's flywheel texture; gui/bogeymenu.png and
+    gui/widgets.png, which hold parts of Create's interface textures; and
+    signal_glow.png and signal_glow_2.png in the green_signals resource pack,
+    recoloured from Create's signal_glow texture;
+  - the fuel tank and portable fuel interface block models, built from the
+    elements of Create's fluid tank and portable storage interface models;
+    models/block/bogey/top.json, the same as Create's bogey top model; the
+    narrow and wide gauge track segment models (segment_left.obj and
+    segment_right.obj in models/block/narrow_gauge_base/ and
+    wide_gauge_base/), Create's track segment models; and
+    narrow_gauge_base/tie.obj and ascending.obj, which keep vertices of
+    Create's track tie and ascending track models.
+The Blockbench files (.bbmodel) under assets/railways/models/block/bogey/,
+shipped only in the sources jar, embed copies of Create's bogey/top,
+bogey/frame, bogey/piston, bogey/wheel, axis and belt textures and of bogey
+textures named above, and the GIMP file
+assets/railways/textures/block/track_coupler_indicator.xcf, also only in the
+sources jar, holds an edited copy of Create's track station indicator
+texture as a layer. Each copy stays under the terms of the texture it copies.
+
+Some textures are Minecraft's own or are edited from Minecraft's, and remain
+the property of Mojang Studios:
+assets/railways/textures/block/conductor_whistle.png, the same image as
+Minecraft's stripped_oak_log texture;
+assets/railways/textures/entity/minecart.png, the same image as Minecraft's
+minecart texture; track_switch_indicator_none.png and
+track_coupler_indicator_none.png, edited from Minecraft's barrier texture;
+and the bamboo and stripped bamboo track crossing textures, which hold parts
+of Minecraft's bamboo_block and bamboo_mosaic textures. In the sources jar,
+track_coupler_indicator.xcf also holds Minecraft's barrier texture as a
+layer, and assets/railways/textures/fluid/paint_blob/sand.xcf holds a layer
+edited from Minecraft's sand texture. The scan_pincushion post effect
+(assets/railways/shaders/post/scan_pincushion.fsh and
+assets/railways/post_effect/scan_pincushion.json), added by the earlier
+port, is adapted from Minecraft 1.20.1's scan_pincushion shader and also
+remains the property of Mojang Studios.
+
 Bundled library: MixinExtras 0.5.3 by LlamaLad7, MIT; its licence travels
 inside META-INF/jars/mixinextras-fabric-0.5.3.jar.
 
