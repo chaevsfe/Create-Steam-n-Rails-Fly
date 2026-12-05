@@ -20,11 +20,16 @@ package com.railwayteam.railways.content.custom_bogeys.blocks.base.be;
 
 import com.railwayteam.railways.content.custom_bogeys.blocks.base.CRBogeyBlock;
 import com.railwayteam.railways.registry.CRBogeyStyles;
+import com.zurrtum.create.AllBogeyStyles;
+import com.zurrtum.create.content.trains.bogey.AbstractBogeyBlock;
 import com.zurrtum.create.content.trains.bogey.AbstractBogeyBlockEntity;
 import com.zurrtum.create.content.trains.bogey.BogeyStyle;
 import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
 
 public class CRBogeyBlockEntity extends AbstractBogeyBlockEntity {
     public CRBogeyBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
@@ -34,5 +39,23 @@ public class CRBogeyBlockEntity extends AbstractBogeyBlockEntity {
         if (getBlockState().getBlock() instanceof CRBogeyBlock bogeyBlock)
             return bogeyBlock.getDefaultStyle();
         return CRBogeyStyles.SINGLEAXLE;
+    }
+
+    @Override
+    protected void loadAdditional(ValueInput view) {
+        super.loadAdditional(view);
+        resetUnusableStyle(this);
+    }
+
+    public static void resetUnusableStyle(AbstractBogeyBlockEntity bogey) {
+        CompoundTag data = bogey.getBogeyData();
+        Identifier id = data.getString(BOGEY_STYLE_KEY).map(Identifier::tryParse).orElse(null);
+        if (id == null || !fitsBlock(bogey, AllBogeyStyles.BOGEY_STYLES.get(id)))
+            data.store(BOGEY_STYLE_KEY, Identifier.CODEC, bogey.getDefaultStyle().id);
+    }
+
+    private static boolean fitsBlock(AbstractBogeyBlockEntity bogey, BogeyStyle style) {
+        return style == null || !(bogey.getBlockState().getBlock() instanceof AbstractBogeyBlock<?> block)
+            || style.validSizes().contains(block.getSize());
     }
 }

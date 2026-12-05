@@ -18,12 +18,14 @@
 
 package com.railwayteam.railways.content.custom_bogeys.special.invisible;
 
+import com.railwayteam.railways.content.custom_bogeys.blocks.base.be.CRBogeyBlockEntity;
 import com.railwayteam.railways.registry.CRBogeyStyles;
 import com.zurrtum.create.content.trains.bogey.AbstractBogeyBlockEntity;
 import com.zurrtum.create.content.trains.bogey.BogeyStyle;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
 
 public class InvisibleBogeyBlockEntity extends AbstractBogeyBlockEntity {
     public InvisibleBogeyBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
@@ -31,5 +33,11 @@ public class InvisibleBogeyBlockEntity extends AbstractBogeyBlockEntity {
     }
     public BogeyStyle getDefaultStyle() {
         return CRBogeyStyles.INVISIBLE;
+    }
+
+    @Override
+    protected void loadAdditional(ValueInput view) {
+        super.loadAdditional(view);
+        CRBogeyBlockEntity.resetUnusableStyle(this);
     }
 }
