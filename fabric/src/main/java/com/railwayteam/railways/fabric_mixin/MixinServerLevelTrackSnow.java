@@ -20,12 +20,15 @@ package com.railwayteam.railways.fabric_mixin;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.railwayteam.railways.content.custom_tracks.casing.TrackSnowWeather;
 import com.railwayteam.railways.mixin_interfaces.IHasTrackCasing;
 import com.zurrtum.create.content.trains.track.BezierConnection;
 import com.zurrtum.create.content.trains.track.TrackBlock;
 import com.zurrtum.create.content.trains.track.TrackBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -53,6 +56,18 @@ public abstract class MixinServerLevelTrackSnow {
                 return below;
         }
         return top;
+    }
+
+    @WrapOperation(
+        method = "tickPrecipitation(Lnet/minecraft/core/BlockPos;)V",
+        at = @At(
+            value = "INVOKE",
+            target = "Lnet/minecraft/world/level/biome/Biome;shouldSnow(Lnet/minecraft/world/level/LevelReader;Lnet/minecraft/core/BlockPos;)Z"
+        )
+    )
+    private boolean railways$snowOnTracksDuringWeather(Biome biome, LevelReader level, BlockPos pos,
+                                                       Operation<Boolean> original) {
+        return TrackSnowWeather.during(() -> original.call(biome, level, pos));
     }
 
     @WrapOperation(
