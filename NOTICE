@@ -84,6 +84,7 @@ Create stay under those terms:
     blomberg_body.png, medium/shared/frame4.png,
     medium/shared/trailing_bogey_base2.png, medium/shared/18x18.png,
     large/shared/support.png and large/0_8_0_driver/0_8_0vg.png, and
+    block/bogeys/narrow/small_bogey.png,
     block/bogeys/wide/comically_large/huge_scotch_yoke.png,
     block/monorail/mono_body.png and block/monorail/mono_casing.png, which
     hold parts of Create's bogey textures; block/bogeys/wide/axle.png and the
@@ -94,7 +95,9 @@ Create stay under those terms:
   - many of the track textures for the wood types, in assets/railways/ and in
     the namespaces of the mods whose woods they use: the track and incomplete
     track items, recoloured from Create's, and the standard track blocks and
-    the tieless portal track, which keep Create's rails;
+    the tieless portal track, which keep Create's rails, and the portal track
+    mip textures (portal_track_mip_<wood>.png), which hold parts of Create's
+    portal_track_mip texture;
   - the track switch and track coupler indicators, edited from Create's track
     signal and track station indicators; the coupler boxes, edited from
     Create's observer box; the bench cart and jukebox cart items, edited from
@@ -129,8 +132,14 @@ Create stay under those terms:
     same as Create's bogey top model; the narrow and wide gauge track segment
     models (segment_left.obj and segment_right.obj in
     models/block/narrow_gauge_base/ and wide_gauge_base/), Create's track
-    segment models; and narrow_gauge_base/tie.obj and ascending.obj, which
-    keep vertices of Create's track tie and ascending track models.
+    segment models; the create_styled_0_6_0 and create_styled_0_10_0 bogey
+    pistons (models/block/bogey/large/<style>/piston/piston.obj), which keep
+    boxes of Create's bogey drive piston model;
+    models/block/bogey/medium/single_wheel/frame.obj and
+    models/block/bogey/freight/frame.obj, which keep boxes of Create's bogey
+    frame and bogey drive models; and narrow_gauge_base/tie.obj and
+    ascending.obj, which keep vertices of Create's track tie and ascending
+    track models.
 The Blockbench files (.bbmodel) under assets/railways/models/block/bogey/,
 shipped only in the sources jar, embed copies of Create's bogey/top,
 bogey/frame, bogey/piston, bogey/wheel, axis and belt textures and of bogey
