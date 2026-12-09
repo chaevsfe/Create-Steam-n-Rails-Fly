@@ -86,11 +86,11 @@ Create stay under those terms:
     large/shared/support.png and large/0_8_0_driver/0_8_0vg.png, and
     block/bogeys/wide/comically_large/huge_scotch_yoke.png,
     block/monorail/mono_body.png and block/monorail/mono_casing.png, which
-    hold parts of Create's bogey textures; handcar_frame.png in the same
-    folder, which holds parts of Create's flywheel texture; and the two
-    axis.png textures (medium/shared/axis.png there and
-    block/track_switch/axis.png), which hold parts of Create's backtank
-    textures;
+    hold parts of Create's bogey textures; block/bogeys/wide/axle.png and the
+    two axis.png textures (block/bogeys/standard/medium/shared/axis.png and
+    block/track_switch/axis.png), which hold parts of Create's flywheel
+    texture; and block/bogeys/standard/handcar_frame.png, which holds parts of
+    Create's flywheel and machine base textures;
   - many of the track textures for the wood types, in assets/railways/ and in
     the namespaces of the mods whose woods they use: the track and incomplete
     track items, recoloured from Create's, and the standard track blocks and
@@ -108,10 +108,14 @@ Create stay under those terms:
     recoloured from Create's signal_glow texture;
   - block/fuel_tank_top_connected.png and some of the tiles cut from it, and
     block/portable_fuel_interface.png, which hold parts of Create's railway
-    casing textures; block/track_switch/brass_switch.png, which holds parts
-    of Create's brass casing textures, as does this port's mod icon
+    casing textures; block/track_switch/brass_switch.png, which holds parts of
+    Create's brass casing textures, as does this port's mod icon
     (assets/railways/icon_fly_port.png), a render of the brass track switch;
-    and the portal track textures of the TerraFirmaCraft woods
+    block/track_switch/andesite_switch_top.png, which holds parts of Create's
+    machine base and pinion textures, and
+    block/track_switch/andesite_casing_xxshort.png and
+    block/smokestack/diesel.png, which hold parts of Create's machine base
+    texture; and the portal track textures of the TerraFirmaCraft woods
     (portal_track_<wood>.png in assets/tfc/textures/block/track/<wood>/),
     which hold parts of Create's portal track texture;
   - the pictures of the green_signals and legacy_semaphore resource packs
@@ -119,13 +123,14 @@ Create stay under those terms:
     resourcepacks/legacy_semaphore/pack.png), renders that show Create's
     track signal block and its textures;
   - the fuel tank and portable fuel interface block models, built from the
-    elements of Create's fluid tank and portable storage interface models;
-    models/block/bogey/top.json, the same as Create's bogey top model; the
-    narrow and wide gauge track segment models (segment_left.obj and
-    segment_right.obj in models/block/narrow_gauge_base/ and
-    wide_gauge_base/), Create's track segment models; and
-    narrow_gauge_base/tie.obj and ascending.obj, which keep vertices of
-    Create's track tie and ascending track models.
+    elements of Create's fluid tank and portable storage interface models; the
+    door models of the locomotive palettes (models/block/palettes/doors/),
+    edited from Create's sliding door models; models/block/bogey/top.json, the
+    same as Create's bogey top model; the narrow and wide gauge track segment
+    models (segment_left.obj and segment_right.obj in
+    models/block/narrow_gauge_base/ and wide_gauge_base/), Create's track
+    segment models; and narrow_gauge_base/tie.obj and ascending.obj, which
+    keep vertices of Create's track tie and ascending track models.
 The Blockbench files (.bbmodel) under assets/railways/models/block/bogey/,
 shipped only in the sources jar, embed copies of Create's bogey/top,
 bogey/frame, bogey/piston, bogey/wheel, axis and belt textures and of bogey
@@ -134,8 +139,8 @@ assets/railways/textures/block/track_coupler_indicator.xcf, also only in the
 sources jar, holds an edited copy of Create's track station indicator
 texture as a layer. Each copy stays under the terms of the texture it copies.
 Three of the wide bogeys' Blockbench files also embed an axle template image
-that holds parts of Create's flywheel texture; those parts stay under the
-same terms.
+and a copy of block/bogeys/wide/axle.png, both of which hold parts of Create's
+flywheel texture; those parts stay under the same terms.
 
 Some textures are Minecraft's own or are edited from Minecraft's, and remain
 the property of Mojang Studios:
@@ -145,17 +150,22 @@ assets/railways/textures/entity/minecart.png, the same image as Minecraft's
 minecart texture; track_switch_indicator_none.png and
 track_coupler_indicator_none.png, edited from Minecraft's barrier texture;
 the bamboo and stripped bamboo standard track textures, which hold parts of
-Minecraft's bamboo_block and bamboo_planks textures;
-and the bamboo and stripped bamboo track crossing textures, which hold parts
-of Minecraft's bamboo_block and bamboo_mosaic textures. In the sources jar,
-track_coupler_indicator.xcf also holds Minecraft's barrier texture as a
-layer, and assets/railways/textures/fluid/paint_blob/sand.xcf holds a layer
-edited from Minecraft's sand texture. The scan_pincushion post effect
+Minecraft's bamboo_block and bamboo_planks textures; the bench cart and
+jukebox cart item textures, which hold parts of Minecraft's minecart item
+textures; block/copycat_vent_visible.png, which holds parts of Minecraft's
+purple_wool texture; block/track_switch/andesite_switch_top.png, which holds
+parts of Minecraft's polished_andesite texture; the iron_wrapped_slashed
+textures of the legacy_palettes resource pack and the tiles cut from them,
+which hold parts of Minecraft's iron_block texture; and the bamboo and
+stripped bamboo track crossing textures, which hold parts of Minecraft's
+bamboo_block and bamboo_mosaic textures. In the sources jar,
+track_coupler_indicator.xcf also holds Minecraft's barrier texture as a layer,
+and assets/railways/textures/fluid/paint_blob/sand.xcf holds a layer edited
+from Minecraft's sand texture. The scan_pincushion post effect
 (assets/railways/shaders/post/scan_pincushion.fsh and
-assets/railways/post_effect/scan_pincushion.json), added by the earlier
-port, is adapted from Minecraft 1.20.1's scan_pincushion shader and also
-remains the property of Mojang Studios.
-In the sources jar, sand.xcf and
+assets/railways/post_effect/scan_pincushion.json), added by the earlier port,
+is adapted from Minecraft 1.20.1's scan_pincushion shader and also remains the
+property of Mojang Studios. In the sources jar, sand.xcf and
 assets/railways/textures/block/palettes/sandy_pitcher.xcf also hold a
 recoloured frame of Minecraft's water_still texture as a layer, and
 sandy_pitcher.xcf also holds a piece of Minecraft's sand texture.
