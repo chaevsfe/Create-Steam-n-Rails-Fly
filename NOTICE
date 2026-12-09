@@ -95,6 +95,10 @@ Create stay under those terms:
     gui/widgets.png, which hold parts of Create's interface textures; and
     signal_glow.png and signal_glow_2.png in the green_signals resource pack,
     recoloured from Create's signal_glow texture;
+  - the pictures of the green_signals and legacy_semaphore resource packs
+    (resourcepacks/green_signals/pack.png and
+    resourcepacks/legacy_semaphore/pack.png), renders that show Create's
+    track signal block and its textures;
   - the fuel tank and portable fuel interface block models, built from the
     elements of Create's fluid tank and portable storage interface models;
     models/block/bogey/top.json, the same as Create's bogey top model; the
