@@ -148,11 +148,21 @@ Create stay under those terms:
     models/block/bogey/medium/2_0_2_trailing/frame.obj,
     models/block/bogey/medium/single_wheel/frame.obj and
     models/block/bogey/freight/frame.obj, which keep boxes of Create's bogey
-    frame and bogey drive models; models/block/bogey/handcar/wheels.obj and
+    frame and bogey drive models;
+    models/block/bogey/wide/comically_large/frame.obj and
+    models/block/bogey/large/0_8_0_driver/frame/frame.obj, which keep boxes of
+    Create's bogey frame and bogey drive models, moved;
+    models/block/bogey/handcar/wheels.obj and
     models/block/bogey/wheels/long_shaft_wheels.obj, which keep the wheels of
-    Create's bogey wheel model, moved; and narrow_gauge_base/tie.obj and
-    ascending.obj, which keep vertices of Create's track tie and ascending
-    track models.
+    Create's bogey wheel model, moved;
+    models/block/bogey/large/wheels/semi_blind_wheels.obj and
+    full_blind_wheels.obj, which keep parts of Create's bogey drive wheel
+    model, moved; models/block/bogey/wide/scotch_yoke/wheels.obj and
+    pistons.obj, which keep Create's bogey drive wheel and bogey drive piston
+    models, their halves moved apart; wide_gauge_base/tie.obj and
+    ascending.obj, which keep Create's track tie and ascending track models,
+    their halves moved apart; and narrow_gauge_base/tie.obj and ascending.obj,
+    which keep vertices of Create's track tie and ascending track models.
 The Blockbench files (.bbmodel) under assets/railways/models/block/bogey/,
 shipped only in the sources jar, embed copies of Create's bogey/top,
 bogey/frame, bogey/piston, bogey/wheel, axis and belt textures and of bogey
@@ -163,6 +173,11 @@ texture as a layer. Each copy stays under the terms of the texture it copies.
 Three of the wide bogeys' Blockbench files also embed an axle template image
 and a copy of block/bogeys/wide/axle.png, both of which hold parts of Create's
 flywheel texture; those parts stay under the same terms.
+Six of the wide bogeys' Blockbench files (wide/scotch_yoke/frame.bbmodel,
+wheels.bbmodel, pistons.bbmodel and Broad_Gauge_L_0-2-0.bbmodel, and
+wide/comically_large/frame.bbmodel and huge_scotch_yoke.bbmodel) also hold the
+geometry of the wide bogey models named above, and so the same parts of
+Create's models; those parts stay under the same terms.
 The ponder scenes assets/railways/ponder/semaphore.nbt and door_modes.nbt are
 edited from Create's train signal and elevator pulley ponder scenes
 (ponder/train_signal/signaling.nbt and ponder/elevator_pulley/elevator.nbt);
