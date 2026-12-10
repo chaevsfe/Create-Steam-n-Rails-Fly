@@ -95,27 +95,35 @@ Create stay under those terms:
   - many of the track textures for the wood types, in assets/railways/ and in
     the namespaces of the mods whose woods they use: the track and incomplete
     track items, recoloured from Create's, and the standard track blocks and
-    the tieless portal track, which keep Create's rails, and the portal track
-    mip textures (portal_track_mip_<wood>.png), which hold parts of Create's
+    the tieless portal track, which keep Create's rails, and many of the other
+    portal track textures (portal_track_<wood>.png), which hold parts of
+    Create's portal track texture, and many of the portal track mip textures
+    (portal_track_mip_<wood>.png), which hold parts of Create's
     portal_track_mip texture;
   - the track switch and track coupler indicators, edited from Create's track
     signal and track station indicators; the coupler boxes, edited from
     Create's observer box; the bench cart and jukebox cart items, edited from
-    Create's minecart contraption item; the remote lens, edited from Create's
-    incomplete precision mechanism; block/fuel_tank_window_single.png,
-    recoloured from Create's creative fluid tank window; the flywheel textures
-    of the locomotive palettes (block/palettes/<colour>/flywheel.png),
-    recoloured from Create's flywheel texture; gui/bogeymenu.png and
-    gui/widgets.png, which hold parts of Create's interface textures; and
-    signal_glow.png and signal_glow_2.png in the green_signals resource pack,
-    recoloured from Create's signal_glow texture;
+    Create's minecart contraption item; the narrow and wide andesite track and
+    incomplete track items (item/track/track_create_andesite_<gauge>.png and
+    item/track_incomplete/track_incomplete_create_andesite_<gauge>.png),
+    edited from Create's track and incomplete track items; the remote lens,
+    edited from Create's incomplete precision mechanism;
+    block/fuel_tank_window_single.png, recoloured from Create's creative fluid
+    tank window; the flywheel textures of the locomotive palettes
+    (block/palettes/<colour>/flywheel.png), recoloured from Create's flywheel
+    texture; gui/bogeymenu.png and gui/widgets.png, which hold parts of
+    Create's interface textures (gui/widgets.png also of Create's andesite
+    casing, brass casing and andesite block textures); and signal_glow.png and
+    signal_glow_2.png in the green_signals resource pack, recoloured from
+    Create's signal_glow texture;
   - block/fuel_tank_top_connected.png and some of the tiles cut from it, and
     block/portable_fuel_interface.png, which hold parts of Create's railway
-    casing textures; block/track_switch/brass_switch.png, which holds parts of
-    Create's brass casing textures, as does this port's mod icon
-    (assets/railways/icon_fly_port.png), a render of the brass track switch;
-    block/track_switch/andesite_switch_top.png, which holds parts of Create's
-    machine base and pinion textures, and
+    casing textures (portable_fuel_interface.png also of Create's portable
+    storage interface texture); block/track_switch/brass_switch.png, which
+    holds parts of Create's brass casing textures, as does this port's mod
+    icon (assets/railways/icon_fly_port.png), a render of the brass track
+    switch; block/track_switch/andesite_switch_top.png, which holds parts of
+    Create's machine base and pinion textures, and
     block/track_switch/andesite_casing_xxshort.png and
     block/smokestack/diesel.png, which hold parts of Create's machine base
     texture; and the portal track textures of the TerraFirmaCraft woods
@@ -134,7 +142,11 @@ Create stay under those terms:
     models/block/narrow_gauge_base/ and wide_gauge_base/), Create's track
     segment models; the create_styled_0_6_0 and create_styled_0_10_0 bogey
     pistons (models/block/bogey/large/<style>/piston/piston.obj), which keep
-    boxes of Create's bogey drive piston model;
+    boxes of Create's bogey drive piston model; the create_styled_0_6_0 and
+    create_styled_0_10_0 bogey frames
+    (models/block/bogey/large/<style>/frame/frame.obj),
+    models/block/bogey/wide/scotch_yoke/frame.obj,
+    models/block/bogey/medium/2_0_2_trailing/frame.obj,
     models/block/bogey/medium/single_wheel/frame.obj and
     models/block/bogey/freight/frame.obj, which keep boxes of Create's bogey
     frame and bogey drive models; and narrow_gauge_base/tie.obj and
@@ -150,6 +162,10 @@ texture as a layer. Each copy stays under the terms of the texture it copies.
 Three of the wide bogeys' Blockbench files also embed an axle template image
 and a copy of block/bogeys/wide/axle.png, both of which hold parts of Create's
 flywheel texture; those parts stay under the same terms.
+The ponder scenes assets/railways/ponder/semaphore.nbt and door_modes.nbt are
+edited from Create's train signal and elevator pulley ponder scenes
+(ponder/train_signal/signaling.nbt and ponder/elevator_pulley/elevator.nbt);
+the parts that come from Create stay under the same terms.
 
 Some textures are Minecraft's own or are edited from Minecraft's, and remain
 the property of Mojang Studios:
