@@ -140,16 +140,17 @@ Create stay under those terms:
     same as Create's bogey top model; the narrow and wide gauge track segment
     models (segment_left.obj and segment_right.obj in
     models/block/narrow_gauge_base/ and wide_gauge_base/), Create's track
-    segment models; the create_styled_0_6_0 and create_styled_0_10_0 bogey
-    pistons (models/block/bogey/large/<style>/piston/piston.obj), which keep
-    boxes of Create's bogey drive piston model; the create_styled_0_6_0 and
-    create_styled_0_10_0 bogey frames
-    (models/block/bogey/large/<style>/frame/frame.obj),
+    segment models; the create_styled bogey frames and pistons,
+    create_styled_0_4_0 to create_styled_0_12_0 (frame/frame.obj and
+    piston/piston.obj in models/block/bogey/large/<style>/), which keep boxes
+    of Create's bogey drive and bogey drive piston models, moved apart;
     models/block/bogey/wide/scotch_yoke/frame.obj,
     models/block/bogey/medium/2_0_2_trailing/frame.obj,
     models/block/bogey/medium/single_wheel/frame.obj and
     models/block/bogey/freight/frame.obj, which keep boxes of Create's bogey
-    frame and bogey drive models; and narrow_gauge_base/tie.obj and
+    frame and bogey drive models; models/block/bogey/handcar/wheels.obj and
+    models/block/bogey/wheels/long_shaft_wheels.obj, which keep the wheels of
+    Create's bogey wheel model, moved; and narrow_gauge_base/tie.obj and
     ascending.obj, which keep vertices of Create's track tie and ascending
     track models.
 The Blockbench files (.bbmodel) under assets/railways/models/block/bogey/,
