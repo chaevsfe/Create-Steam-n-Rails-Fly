@@ -141,10 +141,10 @@ Create stay under those terms:
     monorail bogey frames (frame.obj in models/block/bogey/heavyweight/,
     radial/, y25/ and monorail/), which keep boxes of Create's bogey frame and
     bogey drive models, moved; models/block/bogey/handcar/large_cog.json,
-    which keeps boxes of Create's cogwheel model; the ortho, cross, diagonal,
-    teleport and ascending template track models in
-    models/block/narrow_gauge_base/ and wide_gauge_base/, which keep boxes of
-    Create's track models; the monorail track tie and segment models
+    which keeps boxes of Create's cogwheel and gantry carriage wheel models;
+    the ortho, cross, diagonal, teleport and ascending template track models
+    in models/block/narrow_gauge_base/ and wide_gauge_base/, which keep boxes
+    of Create's track models; the monorail track tie and segment models
     (tie.json, segment_left.json and segment_right.json in
     models/block/monorail/monorail/static_blocks/), which keep boxes of
     Create's track models; the monorail girder segment models
