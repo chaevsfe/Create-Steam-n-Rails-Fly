@@ -206,6 +206,13 @@ narrow/default_small/narrow_2_axle.bbmodel,
 narrow/double_scotch/narrow_double_scotch_yoke_v2.bbmodel and
 wide/default/wide_2_axle.bbmodel hold a box of Create's bogey top model; those
 parts stay under the same terms.
+The Blender files ascending.blend, cross_diag.blend, diag.blend and
+diag2.blend in assets/railways/models/block/monorail/monorail/static_blocks/,
+shipped only in the sources jar, and the .blend1 backup of each hold copies of
+Create's ascending, diagonal crossing and diagonal track models
+(models/block/track/ascending.obj, cross_diag.obj, diag.obj and diag_2.obj in
+Create), with Create's texture coordinates, most parts of the ascending copy
+moved; those copies stay under the same terms.
 The ponder scenes assets/railways/ponder/semaphore.nbt and door_modes.nbt are
 edited from Create's train signal and elevator pulley ponder scenes
 (ponder/train_signal/signaling.nbt and ponder/elevator_pulley/elevator.nbt);
