@@ -133,6 +133,27 @@ Create stay under those terms:
     (resourcepacks/green_signals/pack.png and
     resourcepacks/legacy_semaphore/pack.png), renders that show Create's
     track signal block and its textures;
+  - models/block/bogey/wide/scotch_yoke/pins.obj, which keeps Create's bogey
+    drive wheel pin model, its halves moved apart; the narrow, wide and
+    monorail bogey tops (top.json in models/block/bogey/narrow/ and wide/, and
+    top.json and top_upside_down.json in models/block/bogey/monorail/), which
+    keep boxes of Create's bogey top model; the heavyweight, radial, Y25 and
+    monorail bogey frames (frame.obj in models/block/bogey/heavyweight/,
+    radial/, y25/ and monorail/), which keep boxes of Create's bogey frame and
+    bogey drive models, moved; models/block/bogey/handcar/large_cog.json,
+    which keeps boxes of Create's cogwheel model; the ortho, cross, diagonal,
+    teleport and ascending template track models in
+    models/block/narrow_gauge_base/ and wide_gauge_base/, which keep boxes of
+    Create's track models; the monorail track tie and segment models
+    (tie.json, segment_left.json and segment_right.json in
+    models/block/monorail/monorail/static_blocks/), which keep boxes of
+    Create's track models; the monorail girder segment models
+    (segment_top.json, segment_middle.json and segment_bottom.json in
+    models/block/monorail/monorail/girder/), which keep boxes of Create's
+    metal girder segment models; models/block/conductor_antenna.json, which
+    keeps a part of Create's redstone link models; and
+    models/block/smokestack/block_diesel.json and block_diesel_case.json,
+    which keep a part of Create's encased fan item model;
   - the fuel tank and portable fuel interface block models, built from the
     elements of Create's fluid tank and portable storage interface models; the
     door models of the locomotive palettes (models/block/palettes/doors/),
@@ -177,7 +198,14 @@ Six of the wide bogeys' Blockbench files (wide/scotch_yoke/frame.bbmodel,
 wheels.bbmodel, pistons.bbmodel and Broad_Gauge_L_0-2-0.bbmodel, and
 wide/comically_large/frame.bbmodel and huge_scotch_yoke.bbmodel) also hold the
 geometry of the wide bogey models named above, and so the same parts of
-Create's models; those parts stay under the same terms.
+Create's models; those parts stay under the same terms. Five more of the
+bogeys' Blockbench files hold parts of Create's models:
+wide/scotch_yoke/pins.bbmodel holds the same boxes as pins.obj, and
+narrow/default_scotch/narrow_scotch_yoke.bbmodel,
+narrow/default_small/narrow_2_axle.bbmodel,
+narrow/double_scotch/narrow_double_scotch_yoke_v2.bbmodel and
+wide/default/wide_2_axle.bbmodel hold a box of Create's bogey top model; those
+parts stay under the same terms.
 The ponder scenes assets/railways/ponder/semaphore.nbt and door_modes.nbt are
 edited from Create's train signal and elevator pulley ponder scenes
 (ponder/train_signal/signaling.nbt and ponder/elevator_pulley/elevator.nbt);
