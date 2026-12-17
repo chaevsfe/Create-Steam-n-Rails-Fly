@@ -25,6 +25,7 @@ import com.railwayteam.railways.registry.CRBogeyStyles;
 import com.railwayteam.railways.registry.CRPackets;
 import com.railwayteam.railways.registry.CRTrackMaterials;
 import com.railwayteam.railways.util.packet.CurvedTrackHandcarPlacementPacket;
+import com.railwayteam.railways.util.ItemUtils;
 import com.zurrtum.create.AllSoundEvents;
 import com.zurrtum.create.Create;
 import com.zurrtum.create.catnip.data.Couple;
@@ -94,7 +95,7 @@ public class HandcarItem extends BlockItem implements IDeployAnywayBlockItem {
     @Override
     public @NotNull InteractionResult useOn(@NotNull UseOnContext context) {
         ItemStack stack = context.getItemInHand();
-        BlockPos pos = context.getClickedPos();
+        BlockPos pos = ItemUtils.clickedBlockPos(context);
         Level level = context.getLevel();
         BlockState state = level.getBlockState(pos);
         Player player = context.getPlayer();

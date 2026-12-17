@@ -31,6 +31,7 @@ import com.zurrtum.create.content.trains.track.TrackShape;
 import com.zurrtum.create.content.trains.track.TrackTargetingBlockItem;
 import com.zurrtum.create.foundation.block.IBE;
 import com.railwayteam.railways.shim.registrate.util.nullness.NonNullBiFunction;
+import com.railwayteam.railways.util.ItemUtils;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -87,7 +88,7 @@ public class TrackBufferBlockItem extends TrackTargetingBlockItem {
 	@Override
 	public @NotNull InteractionResult useOn(@NotNull UseOnContext context) {
 		ItemStack stack = context.getItemInHand();
-		BlockPos pos = context.getClickedPos();
+		BlockPos pos = ItemUtils.clickedBlockPos(context);
 		Level level = context.getLevel();
 		BlockState state = level.getBlockState(pos);
 		Player player = context.getPlayer();
