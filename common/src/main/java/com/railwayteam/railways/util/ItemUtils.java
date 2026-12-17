@@ -18,11 +18,14 @@
 
 package com.railwayteam.railways.util;
 
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.monster.EnderMan;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.item.context.UseOnContext;
 import org.jetbrains.annotations.Contract;
 
 public class ItemUtils {
@@ -42,5 +45,11 @@ public class ItemUtils {
 
 	public static boolean isUnbreakable(ItemStack stack) {
 		return !stack.isEmpty() && stack.has(DataComponents.UNBREAKABLE);
+	}
+
+	public static BlockPos clickedBlockPos(UseOnContext context) {
+		if (context instanceof BlockPlaceContext placeContext && !placeContext.replacingClickedOnBlock())
+			return placeContext.getClickedPos().relative(placeContext.getClickedFace().getOpposite());
+		return context.getClickedPos();
 	}
 }

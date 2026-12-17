@@ -27,6 +27,7 @@ import com.railwayteam.railways.registry.CRBlocks;
 import com.railwayteam.railways.registry.CRSounds;
 import com.railwayteam.railways.registry.CRTrackMaterials;
 import com.railwayteam.railways.util.TextUtils;
+import com.railwayteam.railways.util.ItemUtils;
 import com.zurrtum.create.AllDataComponents;
 import com.zurrtum.create.AllSchedules;
 import com.zurrtum.create.AllSoundEvents;
@@ -181,7 +182,7 @@ public class ConductorWhistleItem extends TrackTargetingBlockItem {
 	@Override
 	public @NotNull InteractionResult useOn(UseOnContext context) {
 		ItemStack stack = context.getItemInHand();
-		BlockPos pos = context.getClickedPos();
+		BlockPos pos = ItemUtils.clickedBlockPos(context);
 		Level level = context.getLevel();
 		BlockState state = level.getBlockState(pos);
 		Player player = context.getPlayer();
