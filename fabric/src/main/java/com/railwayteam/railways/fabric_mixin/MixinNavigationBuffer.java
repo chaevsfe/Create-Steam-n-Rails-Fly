@@ -137,7 +137,7 @@ public abstract class MixinNavigationBuffer implements IBufferBlockCheckableNavi
         if (train.graph == null)
             return;
 
-        double acceleration = train.acceleration();
+        double acceleration = Math.max(train.acceleration(), 1.0E-6);
         double brakingDistance = (train.speed * train.speed) / (2 * acceleration);
         boolean currentlyBackwards = train.speed < 0 || forceBackwards;
         double speedMod = currentlyBackwards ? -1 : 1;
