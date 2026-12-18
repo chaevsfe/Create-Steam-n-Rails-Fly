@@ -33,6 +33,8 @@ import com.zurrtum.create.client.flywheel.lib.model.baked.PartialModel;
 import com.zurrtum.create.client.flywheel.lib.transform.TransformStack;
 import com.zurrtum.create.content.trains.track.BezierConnection;
 import com.zurrtum.create.content.trains.track.TrackBlockEntity;
+import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
+import it.unimi.dsi.fastutil.longs.LongSet;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.geom.builders.UVPair;
 import net.minecraft.client.renderer.LevelRenderer;
@@ -50,6 +52,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.phys.Vec3;
@@ -98,7 +101,7 @@ public abstract class CasingRenderUtils {
 
     public static List<Vec3> casingPositions(BezierConnection connection) {
         List<Vec3> positions = new ArrayList<>();
-        List<int[]> takenPositions = new ArrayList<>();
+        LongSet takenPositions = new LongOpenHashSet();
         Identifier trackType = CRTrackMaterials.getType(connection.getMaterial());
 
         for (BezierConnection.Segment segment : connection) {
@@ -116,15 +119,14 @@ public abstract class CasingRenderUtils {
             for (int i = 0; i <= 4; i++) {
                 int x = Mth.floor(curPos.x);
                 int z = Mth.floor(curPos.z);
-                if (takenPositions.stream().noneMatch(pos -> pos[0] == x && pos[1] == z)) {
-                    takenPositions.add(new int[]{x, z});
+                if (takenPositions.add(ChunkPos.pack(x, z))) {
                     positions.add(new Vec3(x, curPos.y - (3 / 16d), z));
                 }
                 curPos = curPos.add(stepVec);
             }
         }
 
-        return List.copyOf(positions);
+        return positions;
     }
 
     public static TransformedInstance makeCasingInstance(
