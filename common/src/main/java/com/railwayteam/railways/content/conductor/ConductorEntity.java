@@ -877,9 +877,14 @@ public class ConductorEntity extends AbstractGolem {
 
     @Override
     public void remove(@NotNull RemovalReason reason) {
-        removeFrequencyListeners();
         super.remove(reason);
         WITH_TOOLBOXES.get(level()).remove(this);
+    }
+
+    @Override
+    public void onRemoval(@NotNull RemovalReason reason) {
+        super.onRemoval(reason);
+        removeFrequencyListeners();
     }
 
     @Override
