@@ -320,7 +320,7 @@ public class ConductorEntity extends AbstractGolem {
         });
         if (level() instanceof ServerLevel serverLevel) {
             ChunkPos cp = ChunkPos.containing(this.blockPosition());
-            serverLevel.getChunkSource().addTicketWithRadius(TicketType.FORCED, cp, 3);
+            serverLevel.getChunkSource().addTicketWithRadius(TicketType.ENDER_PEARL, cp, 3);
         }
         firstGoodX = lastGoodX = x;
         firstGoodY = lastGoodY = y;
