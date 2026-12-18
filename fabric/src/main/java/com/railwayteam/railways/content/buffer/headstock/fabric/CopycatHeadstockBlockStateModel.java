@@ -104,11 +104,14 @@ public class CopycatHeadstockBlockStateModel extends CopycatModel {
 		UnaryOperator<TextureAtlasSprite> colorSwapper = world.getBlockEntity(pos) instanceof IDyedBuffer dyed
 			? getSwapper(dyed.getColor())
 			: null;
-		addWrappedParts(random, colorSwapper, parts);
+		List<BlockStateModelPart> wrappedParts = new ArrayList<>();
+		addWrappedParts(random, colorSwapper, wrappedParts);
 		DirectionData directionData = gatherDirectionData(block, state);
-		if (addSpecialBarsParts(world, pos, state, material, random, directionData, parts))
-			return;
-		addHeadstockParts(directionData, state, getMaterialParts(world, pos, material, random, getModelOf(material)), parts);
+		List<BlockStateModelPart> materialParts = new ArrayList<>();
+		if (!addSpecialBarsParts(world, pos, state, material, random, directionData, materialParts))
+			addHeadstockParts(directionData, state, getMaterialParts(world, pos, material, random, getModelOf(material)), materialParts);
+		parts.addAll(wrappedParts);
+		parts.addAll(materialParts);
 	}
 
 	private void addWrappedParts(RandomSource random, UnaryOperator<TextureAtlasSprite> colorSwapper,
