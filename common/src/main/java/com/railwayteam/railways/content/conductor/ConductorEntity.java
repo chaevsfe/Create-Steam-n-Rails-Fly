@@ -274,6 +274,12 @@ public class ConductorEntity extends AbstractGolem {
     // -------------------------------------------------------------------------
 
     private ServerPlayer fakePlayer = null;
+
+    private @Nullable ServerPlayer getOrCreateFakePlayer() {
+        if (fakePlayer == null && level() instanceof ServerLevel serverLevel)
+            fakePlayer = EntityUtils.createConductorFakePlayer(serverLevel, this);
+        return fakePlayer;
+    }
     MountedToolbox toolbox = null;
     private List<ItemStack> heldSchedules;
 
@@ -790,7 +796,9 @@ public class ConductorEntity extends AbstractGolem {
     @SuppressWarnings("DuplicatedCode")
     public void onSpyInteract(BlockPos pos) {
         BlockState state;
-        if (this.canReach(pos) && canSpyInteract((state = this.level().getBlockState(pos))) && fakePlayer != null) {
+        if (this.canReach(pos) && canSpyInteract((state = this.level().getBlockState(pos)))) {
+            ServerPlayer fakePlayer = getOrCreateFakePlayer();
+            if (fakePlayer == null) return;
             ClipContext ctx = new ClipContext(this.getEyePosition(),
                     new Vec3(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5),
                     ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, fakePlayer);
@@ -820,8 +828,6 @@ public class ConductorEntity extends AbstractGolem {
             if (isPossessedAndClient())
                 this.getInterpolation().cancel();
         }
-        if (level() instanceof ServerLevel serverLevel && fakePlayer == null)
-            fakePlayer = EntityUtils.createConductorFakePlayer(serverLevel, this);
         super.tick();
         if (ventCooldown > 0) ventCooldown--;
         if (toolbox != null) toolbox.tick();
@@ -1149,8 +1155,7 @@ public class ConductorEntity extends AbstractGolem {
 
             if (conductor.getRootVehicle() instanceof CarriageContraptionEntity cce
                     && cce.getControllingPlayer().isEmpty()
-                    && cce.getContraption() instanceof CarriageContraption cc
-                    && conductor.fakePlayer != null) {
+                    && cce.getContraption() instanceof CarriageContraption cc) {
 
                 BlockPos seat = cc.getSeatOf(conductor.getUUID());
                 if (seat == null) return;
@@ -1183,7 +1188,10 @@ public class ConductorEntity extends AbstractGolem {
                     fakeControls.remove(1); fakeControls.add(0);
                     controlsPos = reverseControlsPos;
                 }
-                if (!fakeControls.isEmpty()) cce.control(controlsPos, fakeControls, conductor.fakePlayer);
+                if (!fakeControls.isEmpty()) {
+                    ServerPlayer fakePlayer = conductor.getOrCreateFakePlayer();
+                    if (fakePlayer != null) cce.control(controlsPos, fakeControls, fakePlayer);
+                }
 
                 if (carriage != null) {
                     Train train = carriage.train;
@@ -1267,8 +1275,9 @@ public class ConductorEntity extends AbstractGolem {
             Level level = conductor.level();
             BlockPos pos = conductor.getEntityData().get(BLOCK);
             BlockState state = level.getBlockState(pos);
-            ServerPlayer fake = conductor.fakePlayer;
-            if (conductor.canReach(pos) && conductor.canUseBlock(state) && fake != null) {
+            if (conductor.canReach(pos) && conductor.canUseBlock(state)) {
+                ServerPlayer fake = conductor.getOrCreateFakePlayer();
+                if (fake == null) return;
                 ClipContext ctx = new ClipContext(conductor.getEyePosition(),
                         new Vec3(pos.getX(), pos.getY(), pos.getZ()),
                         ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, fake);
