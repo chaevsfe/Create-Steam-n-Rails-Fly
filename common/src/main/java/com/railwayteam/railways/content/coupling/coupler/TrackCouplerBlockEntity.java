@@ -150,8 +150,9 @@ public class TrackCouplerBlockEntity extends SmartBlockEntity implements Transfo
             notifyUpdate();
         });
 
-        if (getTargetAnalogOutput() != lastAnalogOutput) {
-            lastAnalogOutput = getTargetAnalogOutput();
+        int targetAnalogOutput = getTargetAnalogOutput();
+        if (targetAnalogOutput != lastAnalogOutput) {
+            lastAnalogOutput = targetAnalogOutput;
             level.updateNeighbourForOutputSignal(getBlockPos(), getBlockState().getBlock());
         }
 //        DisplayLinkBlock.notifyGatherers(level, worldPosition);
@@ -242,7 +243,7 @@ public class TrackCouplerBlockEntity extends SmartBlockEntity implements Transfo
 
     private Optional<BlockPos> getDesiredSecondaryEdgePos() {
         BlockState trackState = edgePoint.getTrackBlockState();
-        if (!trackState.hasProperty(TrackBlock.SHAPE))
+        if (trackState == null || !trackState.hasProperty(TrackBlock.SHAPE))
             return Optional.empty();
 
         double distance = -getEdgeSpacing() * edgePoint.getTargetDirection().getStep();
@@ -323,7 +324,8 @@ public class TrackCouplerBlockEntity extends SmartBlockEntity implements Transfo
     }
 
     private boolean isOkExceptGraph() {
-        return cachedTrackState.getBlock() instanceof ITrackBlock && cachedSecondaryTrackState.getBlock() instanceof ITrackBlock &&
+        return cachedTrackState != null && cachedSecondaryTrackState != null &&
+                cachedTrackState.getBlock() instanceof ITrackBlock && cachedSecondaryTrackState.getBlock() instanceof ITrackBlock &&
                 cachedTrackState.hasProperty(TrackBlock.SHAPE) && cachedSecondaryTrackState.hasProperty(TrackBlock.SHAPE) &&
                 cachedTrackState.getValue(TrackBlock.SHAPE) == cachedSecondaryTrackState.getValue(TrackBlock.SHAPE);
     }
