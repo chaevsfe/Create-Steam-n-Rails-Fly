@@ -136,11 +136,10 @@ public class ConductorEntity extends AbstractGolem {
         public final @Nullable Couple<Frequency> frequency;
         public int receivedStrength = 0;
 
-        public FrequencyListener(String key) {
+        public FrequencyListener(String key, Couple<Frequency> frequency) {
             this.key = key;
-            this.frequency = ConductorEntity.this.frequencies.getByName(key);
-            if (frequency != null && !frequency.getFirst().getStack().isEmpty())
-                Create.REDSTONE_LINK_NETWORK_HANDLER.addToNetwork(ConductorEntity.this.level(), this);
+            this.frequency = frequency;
+            Create.REDSTONE_LINK_NETWORK_HANDLER.addToNetwork(ConductorEntity.this.level(), this);
         }
 
         @Override public int getTransmittedStrength() { return 0; }
@@ -220,9 +219,12 @@ public class ConductorEntity extends AbstractGolem {
                 ConductorEntity.this.entityData.set(accessors.get(first), stacks.get(first));
         }
 
-        private Couple<Frequency> get(String name) {
+        private @Nullable Couple<Frequency> get(String name) {
             Couple<EntityDataAccessor<ItemStack>> accessors = FREQUENCY_DATA.get(name);
-            return accessors.map(ConductorEntity.this.entityData::get).map(Frequency::of);
+            Couple<ItemStack> stacks = accessors.map(ConductorEntity.this.entityData::get);
+            if (stacks.both(ItemStack::isEmpty))
+                return null;
+            return stacks.map(Frequency::of);
         }
 
         @Nullable public Couple<Frequency> getForward() { return get("forward"); }
@@ -520,12 +522,39 @@ public class ConductorEntity extends AbstractGolem {
     protected FrequencyListener sneakListener;
 
     protected void updateFrequencyListeners() {
-        forwardListener  = new FrequencyListener("forward");
-        backwardListener = new FrequencyListener("backward");
-        leftListener     = new FrequencyListener("left");
-        rightListener    = new FrequencyListener("right");
-        jumpListener     = new FrequencyListener("jump");
-        sneakListener    = new FrequencyListener("sneak");
+        if (level().isClientSide())
+            return;
+        removeFrequencyListeners();
+        if (getJob() != Job.REMOTE_CONTROL)
+            return;
+        forwardListener  = createFrequencyListener("forward");
+        backwardListener = createFrequencyListener("backward");
+        leftListener     = createFrequencyListener("left");
+        rightListener    = createFrequencyListener("right");
+        jumpListener     = createFrequencyListener("jump");
+        sneakListener    = createFrequencyListener("sneak");
+    }
+
+    private @Nullable FrequencyListener createFrequencyListener(String key) {
+        Couple<Frequency> frequency = frequencies.getByName(key);
+        return frequency == null ? null : new FrequencyListener(key, frequency);
+    }
+
+    private void removeFrequencyListeners() {
+        if (level().isClientSide())
+            return;
+        removeFrequencyListener(forwardListener);
+        removeFrequencyListener(backwardListener);
+        removeFrequencyListener(leftListener);
+        removeFrequencyListener(rightListener);
+        removeFrequencyListener(jumpListener);
+        removeFrequencyListener(sneakListener);
+        forwardListener = backwardListener = leftListener = rightListener = jumpListener = sneakListener = null;
+    }
+
+    private void removeFrequencyListener(@Nullable FrequencyListener listener) {
+        if (listener != null && listener.frequency != null)
+            Create.REDSTONE_LINK_NETWORK_HANDLER.removeFromNetwork(level(), listener);
     }
 
     public int getForwardSignalStrength() {
@@ -608,7 +637,10 @@ public class ConductorEntity extends AbstractGolem {
         public static final Job DEFAULT = REDSTONE_OPERATOR;
     }
 
-    public void setJob(Job job) { getEntityData().set(JOB, job.ordinal()); }
+    public void setJob(Job job) {
+        getEntityData().set(JOB, job.ordinal());
+        updateFrequencyListeners();
+    }
 
     public Job getJob() {
         int idx = getEntityData().get(JOB);
@@ -840,6 +872,7 @@ public class ConductorEntity extends AbstractGolem {
 
     @Override
     public void remove(@NotNull RemovalReason reason) {
+        removeFrequencyListeners();
         super.remove(reason);
         WITH_TOOLBOXES.get(level()).remove(this);
     }
