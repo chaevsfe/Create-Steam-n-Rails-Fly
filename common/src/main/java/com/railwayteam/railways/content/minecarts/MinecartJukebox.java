@@ -118,9 +118,10 @@ public class MinecartJukebox extends MinecartBlock {
                 if (!isMusicDisc(handStack))
                     return InteractionResult.PASS;
 
-                insertRecord(handStack);
+                ItemStack record = handStack.copy();
                 if (!player.isCreative())
                     player.setItemInHand(hand, ItemStack.EMPTY);
+                insertRecord(record);
                 player.awardStat(Stats.PLAY_RECORD);
             } else {
                 ejectRecord((ServerLevel) level);

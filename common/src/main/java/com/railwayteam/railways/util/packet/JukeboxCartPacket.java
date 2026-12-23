@@ -18,33 +18,47 @@
 
 package com.railwayteam.railways.util.packet;
 
+import com.railwayteam.railways.Railways;
 import com.railwayteam.railways.multiloader.S2CPacket;
 import net.minecraft.client.Minecraft;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtAccounter;
 import net.minecraft.nbt.NbtOps;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
 
 public class JukeboxCartPacket implements S2CPacket {
     private final int id;
-    private final ItemStack record;
+    private final Tag record;
 
     public JukeboxCartPacket(Entity target, ItemStack disc) {
         id = target.getId();
-        record = disc.copy();
+        record = ItemStack.OPTIONAL_CODEC
+            .encodeStart(target.registryAccess().createSerializationContext(NbtOps.INSTANCE), disc)
+            .resultOrPartial(Railways.LOGGER::error)
+            .orElseGet(CompoundTag::new);
     }
 
     public JukeboxCartPacket(FriendlyByteBuf buf) {
         id = buf.readInt();
-        record = buf.readWithCodecTrusted(NbtOps.INSTANCE, ItemStack.OPTIONAL_CODEC);
+        record = buf.readNbt(NbtAccounter.unlimitedHeap());
     }
 
     public void write(FriendlyByteBuf buffer) {
         buffer.writeInt(this.id);
-        buffer.writeWithCodec(NbtOps.INSTANCE, ItemStack.OPTIONAL_CODEC, this.record);
+        buffer.writeNbt(this.record);
     }
 
     public void handle(Minecraft mc) {
-        ClientPacketHandlers.handleJukeboxCart(mc, id, record);
+        if (mc.level == null)
+            return;
+
+        ItemStack disc = ItemStack.OPTIONAL_CODEC
+            .parse(mc.level.registryAccess().createSerializationContext(NbtOps.INSTANCE), record)
+            .resultOrPartial(Railways.LOGGER::error)
+            .orElse(ItemStack.EMPTY);
+        ClientPacketHandlers.handleJukeboxCart(mc, id, disc);
     }
 }
