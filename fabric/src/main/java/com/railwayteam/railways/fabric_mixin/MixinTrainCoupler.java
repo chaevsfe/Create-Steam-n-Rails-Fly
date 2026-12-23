@@ -1,6 +1,7 @@
 package com.railwayteam.railways.fabric_mixin;
 
 import com.railwayteam.railways.content.coupling.coupler.TrackCoupler;
+import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
@@ -71,16 +72,15 @@ public abstract class MixinTrainCoupler implements IOccupiedCouplers {
         }
     }
 
-    @Inject(method = "frontSignalListener", at = @At("RETURN"), cancellable = true)
-    private void railways$frontCouplerListener(CallbackInfoReturnable<TravellingPoint.IEdgePointListener> cir) {
-        TravellingPoint.IEdgePointListener originalListener = cir.getReturnValue();
-        cir.setReturnValue((distance, couple) -> {
+    @ModifyReturnValue(method = "frontSignalListener", at = @At("RETURN"))
+    private TravellingPoint.IEdgePointListener railways$frontCouplerListener(TravellingPoint.IEdgePointListener original) {
+        return (distance, couple) -> {
             if (couple.getFirst() instanceof TrackCoupler coupler) {
                 railways$occupiedCouplers.add(coupler.getId());
                 return false;
             }
-            return originalListener.test(distance, couple);
-        });
+            return original.test(distance, couple);
+        };
     }
 
     @Inject(method = "backSignalListener", at = @At("RETURN"), cancellable = true)

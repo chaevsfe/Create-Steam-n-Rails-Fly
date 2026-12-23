@@ -20,4 +20,8 @@ package com.railwayteam.railways.mixin_interfaces;
 
 public interface IWaypointableNavigation {
     boolean railways$isWaypointMode();
+
+    void railways$rollFrom(double speed);
+
+    double railways$takeRoll();
 }
