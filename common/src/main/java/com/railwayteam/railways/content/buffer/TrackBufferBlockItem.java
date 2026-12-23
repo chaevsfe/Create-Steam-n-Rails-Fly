@@ -148,8 +148,9 @@ public class TrackBufferBlockItem extends TrackTargetingBlockItem {
 				placeDirection = context.getClickedFace();
 			}
 
+			IBE<?> placedBlock = overrideBlock == null ? (IBE<?>) getBlock() : overrideBlock;
 			teTag.store("TargetTrack", BlockPos.CODEC, pos.subtract(placedPos));
-			stack.set(DataComponents.BLOCK_ENTITY_DATA, TypedEntityData.of(((IBE<?>) getBlock()).getBlockEntityType(), teTag));
+			stack.set(DataComponents.BLOCK_ENTITY_DATA, TypedEntityData.of(placedBlock.getBlockEntityType(), teTag));
 
 			TrackShape shape = state.getValue(TrackBlock.SHAPE);
 			boolean diagonal = shape == TrackShape.PD || shape == TrackShape.ND;
