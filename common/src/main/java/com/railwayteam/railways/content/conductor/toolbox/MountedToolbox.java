@@ -19,6 +19,7 @@
 package com.railwayteam.railways.content.conductor.toolbox;
 
 import com.railwayteam.railways.content.conductor.ConductorEntity;
+import com.railwayteam.railways.mixin.AccessorBlockEntity;
 import com.railwayteam.railways.util.packet.PacketSender;
 import com.zurrtum.create.AllBlocks;
 import com.zurrtum.create.AllDataComponents;
@@ -89,6 +90,7 @@ public class MountedToolbox extends ToolboxBlockEntity {
 
     @Override
     public void tick() {
+        ((AccessorBlockEntity) this).setWorldPosition(parent.blockPosition());
         super.tick();
         if (!trackedConnectedPlayers.isEmpty()) {
             trackedConnectedPlayers.entrySet().removeIf(entry -> {
