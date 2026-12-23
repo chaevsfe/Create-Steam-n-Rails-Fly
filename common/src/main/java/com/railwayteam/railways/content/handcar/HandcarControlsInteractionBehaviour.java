@@ -26,6 +26,7 @@ import com.zurrtum.create.AllSoundEvents;
 import com.zurrtum.create.content.contraptions.AbstractContraptionEntity;
 import com.zurrtum.create.content.contraptions.actors.trainControls.ControlsInteractionBehaviour;
 import com.zurrtum.create.content.trains.entity.CarriageContraptionEntity;
+import com.zurrtum.create.content.trains.entity.Train;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Prediction;
 import net.minecraft.world.InteractionHand;
@@ -39,13 +40,16 @@ public class HandcarControlsInteractionBehaviour extends ControlsInteractionBeha
             if (contraptionEntity instanceof CarriageContraptionEntity cce) {
                 if (player.level.isClientSide()) return true;
 
+                Train train = cce.getCarriage() == null ? null : cce.getCarriage().train;
+                if (train == null || train.invalid) return true;
+
                 ItemStack stack = CRBlocks.HANDCAR.asStack();
                 if (!player.isCreative()) {
                     player.getInventory().placeItemBackInInventory(stack, Prediction.SERVER_ONLY);
                 }
                 AllSoundEvents.WRENCH_REMOVE.playOnServer(player.level, BlockPos.containing(cce.toGlobalVector(Vec3.atCenterOf(localPos), 0.5f)), 1, player.getRandom().nextFloat() * .5f + .5f);
 
-                TrainUtils.discardTrain(cce.getCarriage().train);
+                TrainUtils.discardTrain(train);
                 return true;
             }
         }
