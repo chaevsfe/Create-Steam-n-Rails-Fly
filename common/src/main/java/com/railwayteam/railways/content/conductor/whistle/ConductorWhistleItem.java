@@ -23,6 +23,7 @@ import net.fabricmc.loader.api.FabricLoader;
 import com.railwayteam.railways.Railways;
 import com.railwayteam.railways.config.CRConfigs;
 import com.railwayteam.railways.content.conductor.ConductorEntity;
+import com.railwayteam.railways.mixin.AccessorCarriage;
 import com.railwayteam.railways.registry.CRBlocks;
 import com.railwayteam.railways.registry.CRSounds;
 import com.railwayteam.railways.registry.CRTrackMaterials;
@@ -56,6 +57,7 @@ import com.zurrtum.create.foundation.block.IBE;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -407,7 +409,13 @@ public class ConductorWhistleItem extends TrackTargetingBlockItem {
 				}
 			}
 		});
-		return found[0];
+		if (found[0])
+			return true;
+		for (CompoundTag passenger : ((AccessorCarriage) carriage).getSerialisedPassengers().values()) {
+			if (passenger.read("UUID", UUIDUtil.CODEC).filter(passengerId::equals).isPresent())
+				return true;
+		}
+		return false;
 	}
 
 	private static void loadWhistleFlag(Level level, Player player, Train train, BlockPos placePos, BlockPos selectedPos,
