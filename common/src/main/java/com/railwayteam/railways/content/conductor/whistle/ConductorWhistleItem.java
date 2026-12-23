@@ -295,7 +295,10 @@ public class ConductorWhistleItem extends TrackTargetingBlockItem {
 			stack.remove(AllDataComponents.TRACK_TARGETING_ITEM_SELECTED_POS);
 			stack.remove(AllDataComponents.TRACK_TARGETING_ITEM_SELECTED_DIRECTION);
 		} else if (level.getBlockEntity(pos) instanceof StationBlockEntity stationBe) {
-			stationName = Objects.requireNonNull(stationBe.getStation()).name;
+			GlobalStation station = stationBe.getStation();
+			if (station == null)
+				return fail(player, "station_missing");
+			stationName = station.name;
 		}
 
 		if (CRConfigs.server().conductors.whistleRequiresOwning.get() && train.runtime.getSchedule() != null
