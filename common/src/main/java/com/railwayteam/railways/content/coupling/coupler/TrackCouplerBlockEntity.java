@@ -218,9 +218,9 @@ public class TrackCouplerBlockEntity extends SmartBlockEntity implements Transfo
         Create.RAILWAYS.trains.forEach((uuid, train) -> {
             if (train.graph != graph)
                 return;
-            train.collectInitiallyOccupiedSignalBlocks();
             refreshed[0]++;
             if (train instanceof IOccupiedCouplers occupiedCouplers) {
+                occupiedCouplers.railways$rescanCouplers();
                 debugCoupler("refresh train={} occupiedCouplers={}", describeTrain(train), occupiedCouplers.railways$getOccupiedCouplers());
                 for (UUID couplerId : occupiedCouplers.railways$getOccupiedCouplers()) {
                     TrackCoupler coupler = graph.getPoint(CREdgePointTypes.COUPLER, couplerId);

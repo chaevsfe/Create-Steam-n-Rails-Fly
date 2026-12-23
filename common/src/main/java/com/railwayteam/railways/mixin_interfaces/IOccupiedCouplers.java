@@ -23,4 +23,6 @@ import java.util.UUID;
 
 public interface IOccupiedCouplers {
     Set<UUID> railways$getOccupiedCouplers();
+
+    void railways$rescanCouplers();
 }
