@@ -116,6 +116,7 @@
     "MixinSlidingDoorBlockEntity",
     "MixinSlidingDoorMovementBehaviour",
     "MixinStandardBogeyBlockEntity",
+    "MixinStationBlock",
     "MixinStationBlockEntity",
     "MixinToolboxHandler",
     "MixinTrackBlock",
