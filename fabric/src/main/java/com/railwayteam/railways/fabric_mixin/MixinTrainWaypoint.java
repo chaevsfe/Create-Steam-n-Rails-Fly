@@ -10,6 +10,7 @@
 
 package com.railwayteam.railways.fabric_mixin;
 
+import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.railwayteam.railways.mixin.AccessorNavigation;
 import com.railwayteam.railways.mixin_interfaces.IWaypointableNavigation;
 import com.zurrtum.create.content.trains.entity.Navigation;
@@ -19,8 +20,6 @@ import com.zurrtum.create.content.trains.station.GlobalStation;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /** Advances a waypoint entry when the train crosses its station without stopping its motion. */
 @Mixin(value = Train.class, remap = false)
@@ -29,14 +28,14 @@ public abstract class MixinTrainWaypoint {
     public Navigation navigation;
 
     @Shadow
+    public double speed;
+
+    @Shadow
     public abstract void arriveAt(GlobalStation station);
 
-    @Inject(method = "frontSignalListener", at = @At("RETURN"), cancellable = true)
-    private void railways$frontWaypointListener(
-        CallbackInfoReturnable<TravellingPoint.IEdgePointListener> cir
-    ) {
-        TravellingPoint.IEdgePointListener original = cir.getReturnValue();
-        cir.setReturnValue((distance, point) -> {
+    @ModifyReturnValue(method = "frontSignalListener", at = @At("RETURN"))
+    private TravellingPoint.IEdgePointListener railways$frontWaypointListener(TravellingPoint.IEdgePointListener original) {
+        return (distance, point) -> {
             if (((IWaypointableNavigation) navigation).railways$isWaypointMode()
                 && point.getFirst() instanceof GlobalStation station
                 && station == navigation.destination) {
@@ -44,6 +43,8 @@ public abstract class MixinTrainWaypoint {
                     return false;
                 }
 
+                ((IWaypointableNavigation) navigation).railways$rollFrom(speed);
+                speed = 0;
                 navigation.distanceToDestination = 0;
                 ((AccessorNavigation) navigation).getCurrentPath().clear();
                 arriveAt(station);
@@ -52,6 +53,6 @@ public abstract class MixinTrainWaypoint {
             }
 
             return original.test(distance, point);
-        });
+        };
     }
 }

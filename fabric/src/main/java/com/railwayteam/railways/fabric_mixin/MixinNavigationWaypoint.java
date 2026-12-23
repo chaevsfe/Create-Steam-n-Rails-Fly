@@ -22,6 +22,7 @@ import com.zurrtum.create.content.trains.station.GlobalStation;
 import org.objectweb.asm.Opcodes;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Slice;
 
@@ -32,6 +33,21 @@ import java.util.UUID;
 public abstract class MixinNavigationWaypoint implements IWaypointableNavigation {
     @Shadow
     public Train train;
+
+    @Unique
+    private double railways$rollingSpeed;
+
+    @Override
+    public void railways$rollFrom(double speed) {
+        railways$rollingSpeed = speed;
+    }
+
+    @Override
+    public double railways$takeRoll() {
+        double speed = railways$rollingSpeed;
+        railways$rollingSpeed = 0;
+        return speed;
+    }
 
     @Override
     public boolean railways$isWaypointMode() {

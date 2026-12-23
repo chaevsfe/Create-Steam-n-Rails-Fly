@@ -12,6 +12,7 @@ package com.railwayteam.railways.fabric_mixin;
 
 import com.railwayteam.railways.Railways;
 import com.railwayteam.railways.content.schedule.WaypointDestinationInstruction;
+import com.railwayteam.railways.mixin_interfaces.IWaypointableNavigation;
 import com.zurrtum.create.content.trains.entity.Train;
 import com.zurrtum.create.content.trains.schedule.Schedule;
 import com.zurrtum.create.content.trains.schedule.ScheduleRuntime;
@@ -44,6 +45,28 @@ public abstract class MixinScheduleRuntime {
 
     @Shadow
     public abstract void discardSchedule();
+
+    @Shadow
+    public abstract void tick(Level level);
+
+    @Inject(method = "tick", at = @At("RETURN"))
+    private void railways$rollThroughWaypoint(Level level, CallbackInfo ci) {
+        double roll = ((IWaypointableNavigation) train.navigation).railways$takeRoll();
+        if (roll == 0 || train.speed != 0) {
+            return;
+        }
+        int entry = -1;
+        for (int left = schedule == null ? 0 : schedule.entries.size() + 1; left > 0; left--) {
+            if (state != ScheduleRuntime.State.PRE_TRANSIT || currentEntry == entry || train.navigation.destination != null) {
+                break;
+            }
+            entry = currentEntry;
+            tick(level);
+        }
+        if (train.navigation.destination != null && train.navigation.destinationBehindTrain == roll < 0) {
+            train.speed = roll;
+        }
+    }
 
     @Inject(method = "tickConditions", at = @At("HEAD"), cancellable = true)
     private void railways$advanceEntriesWithoutConditions(Level level, CallbackInfo ci) {
