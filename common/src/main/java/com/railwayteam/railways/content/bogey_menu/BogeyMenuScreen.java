@@ -28,6 +28,7 @@ import com.zurrtum.create.client.catnip.animation.AnimationTickHolder;
 import com.zurrtum.create.client.catnip.gui.AbstractSimiScreen;
 import com.zurrtum.create.client.catnip.gui.element.GuiGameElement;
 import com.zurrtum.create.client.catnip.gui.render.EntityBlockRenderState;
+import com.zurrtum.create.client.catnip.gui.render.EntityBlockRenderer;
 import com.zurrtum.create.client.foundation.gui.AllGuiTextures;
 import com.zurrtum.create.client.foundation.gui.AllIcons;
 import com.zurrtum.create.client.foundation.gui.widget.IconButton;
@@ -64,7 +65,11 @@ import java.util.Comparator;
 import java.util.List;
 
 public class BogeyMenuScreen extends AbstractSimiScreen {
+	private static final int PREVIEW_ID = "railways:bogey_preview".hashCode();
+
 	private final CRGuiTextures background = CRGuiTextures.BOGEY_MENU;
+	private final GuiGameElement.GuiBlockStateRenderBuilder casingPreview =
+		GuiGameElement.of(AllBlocks.RAILWAY_CASING.defaultBlockState());
 	private final List<Component> categoryComponentList = BogeyMenuManagerImpl.CATEGORIES.stream()
 		.map(CategoryEntry::getName)
 		.toList();
@@ -165,7 +170,6 @@ public class BogeyMenuScreen extends AbstractSimiScreen {
 		float casingTextureSize = casingScale * 16 + casingPadding;
 		float casingCenterX = x + background.width + 31;
 		float casingCenterY = y + background.height - 11;
-		GuiGameElement.GuiBlockStateRenderBuilder casingPreview = GuiGameElement.of(AllBlocks.RAILWAY_CASING.defaultBlockState());
 		GuiGameElement.GuiRenderBuilder<?> casingTransform = casingPreview;
 		casingTransform.scale(casingScale);
 		casingTransform.padding(casingPadding);
@@ -252,9 +256,8 @@ public class BogeyMenuScreen extends AbstractSimiScreen {
 		int padding = Mth.ceil(previewSize - bogeyScale);
 		int previewX = Mth.floor(x + 189.5f - previewSize / 2);
 		int previewY = Mth.floor(y + 86 - previewSize / 2);
-		int previewId = 31 * renderStyle.id.hashCode() + renderSize.id().hashCode();
 		guiGraphics.guiRenderState.addPicturesInPictureState(EntityBlockRenderState.create(
-			previewId, guiGraphics, null, BlockPos.ZERO, bogeyBE, bogeyState,
+			PREVIEW_ID, guiGraphics, null, BlockPos.ZERO, bogeyBE, bogeyState,
 			LightCoordsUtil.FULL_BRIGHT, previewX, previewY, modelScale, padding, 20, 45, 0
 		));
 	}
@@ -298,6 +301,13 @@ public class BogeyMenuScreen extends AbstractSimiScreen {
 				bogeyMenuButtons[i].active = false;
 			}
 		}
+	}
+
+	@Override
+	public void removed() {
+		super.removed();
+		casingPreview.clear();
+		EntityBlockRenderer.clear(PREVIEW_ID);
 	}
 
 	@Override
