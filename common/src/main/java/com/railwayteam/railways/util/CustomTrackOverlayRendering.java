@@ -37,25 +37,32 @@ import com.zurrtum.create.content.trains.signal.TrackEdgePoint;
 import com.zurrtum.create.content.trains.track.ITrackBlock;
 import com.zurrtum.create.content.trains.track.TrackBlock;
 import com.zurrtum.create.content.trains.track.TrackBlockEntity;
-import com.zurrtum.create.content.trains.track.TrackShape;
+import com.zurrtum.create.content.trains.track.TrackMaterial;
 import com.zurrtum.create.content.trains.track.TrackTargetingBehaviour;
 import com.zurrtum.create.infrastructure.component.BezierTrackPointLocation;
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.util.Mth;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.HashMap;
 import java.util.Map;
 
 public class CustomTrackOverlayRendering {
     public static final Map<EdgePointType<?>, PartialModel> CUSTOM_OVERLAYS = new HashMap<>();
+    private static final Vec3 MONORAIL_SHIFT = new Vec3(0, 14 / 16f, 0);
+    private static final Vec3 LEVEL_CURVE_CASING_SHIFT = new Vec3(0, 1 / 16f, 0);
+    private static final Vec3 SLOPED_CURVE_CASING_SHIFT = new Vec3(0, 4 / 16f, 0);
 
     public static void register(EdgePointType<?> edgePointType, PartialModel model) {
         CUSTOM_OVERLAYS.put(edgePointType, model);
@@ -148,17 +155,6 @@ public class CustomTrackOverlayRendering {
             Vec3 translate = offset.subtract(Vec3.atBottomCenterOf(pos));
             msr.translate(translate.x, translate.y, translate.z);
             msr.translate(0, -4 / 16f, 0);
-
-            IHasTrackCasing casingBc = (IHasTrackCasing) bc;
-            if (CRTrackMaterials.CRTrackType.MONORAIL.equals(CRTrackMaterials.getType(bc.getMaterial()))) {
-                msr.translate(0, 14 / 16f, 0);
-            } else if (casingBc.railways$getTrackCasing() != null) {
-                if (bc.bePositions.getFirst().getY() == bc.bePositions.getSecond().getY()) {
-                    msr.translate(0, 1 / 16f, 0);
-                } else if (!casingBc.railways$isAlternate()) {
-                    msr.translate(0, 4 / 16f, 0);
-                }
-            }
         }
 
         if (normal == null) {
@@ -173,24 +169,7 @@ public class CustomTrackOverlayRendering {
         if (block instanceof TrackBlock trackBlock && trackBlock.getMaterial() == CRTrackMaterials.PHANTOM && !PhantomSpriteManager.isVisible())
             return false;
 
-        if (bezierPoint == null && block instanceof TrackBlock trackBlock
-            && CRTrackMaterials.CRTrackType.MONORAIL.equals(CRTrackMaterials.getType(trackBlock.getMaterial()))) {
-            msr.translate(0, 14 / 16f, 0);
-        } else if (bezierPoint == null && level.getBlockEntity(pos) instanceof TrackBlockEntity trackBE
-            && block instanceof TrackBlock trackBlock) {
-            IHasTrackCasing casingTE = (IHasTrackCasing) trackBE;
-            TrackShape shape = state.getValue(TrackBlock.SHAPE);
-            if (casingTE.railways$getTrackCasing() != null) {
-                TrackCasingSpec spec = CRBlockPartials.TRACK_CASINGS.get(shape);
-                Identifier trackType = CRTrackMaterials.getType(trackBlock.getMaterial());
-                if (spec != null)
-                    msr.translate(
-                        spec.getXShift(trackType),
-                        (spec.getTopSurfacePixelHeight(trackType, casingTE.railways$isAlternate()) - 2) / 16f,
-                        spec.getZShift(trackType)
-                    );
-            }
-        }
+        msr.translate(getOverlayShift(level, pos, state, bezierPoint));
 
         Vec3 angles = TrackRenderer.getModelAngles(normal, diff);
         msr.center()
@@ -217,6 +196,56 @@ public class CustomTrackOverlayRendering {
         }
 
         return true;
+    }
+
+    public static boolean isMonorail(BlockState state) {
+        return state.getBlock() instanceof TrackBlock trackBlock && isMonorail(trackBlock.getMaterial());
+    }
+
+    public static boolean isMonorail(TrackMaterial material) {
+        return CRTrackMaterials.CRTrackType.MONORAIL.equals(CRTrackMaterials.getType(material));
+    }
+
+    public static Vec3 getOverlayShift(BlockGetter level, BlockPos pos, BlockState state,
+                                       @Nullable BezierTrackPointLocation bezierPoint) {
+        if (bezierPoint != null) {
+            if (!(level.getBlockEntity(pos) instanceof TrackBlockEntity trackBE)
+                || !(trackBE.getConnections().get(bezierPoint.curveTarget()) instanceof BezierConnection bc))
+                return Vec3.ZERO;
+            if (isMonorail(bc.getMaterial()))
+                return MONORAIL_SHIFT;
+
+            IHasTrackCasing casing = (IHasTrackCasing) bc;
+            if (casing.railways$getTrackCasing() == null)
+                return Vec3.ZERO;
+            if (bc.bePositions.getFirst().getY() == bc.bePositions.getSecond().getY())
+                return LEVEL_CURVE_CASING_SHIFT;
+            return casing.railways$isAlternate() ? Vec3.ZERO : SLOPED_CURVE_CASING_SHIFT;
+        }
+
+        if (!(state.getBlock() instanceof TrackBlock trackBlock))
+            return Vec3.ZERO;
+        if (isMonorail(trackBlock.getMaterial()))
+            return MONORAIL_SHIFT;
+        if (!(level.getBlockEntity(pos) instanceof TrackBlockEntity trackBE))
+            return Vec3.ZERO;
+
+        IHasTrackCasing casing = (IHasTrackCasing) trackBE;
+        TrackCasingSpec spec = CRBlockPartials.TRACK_CASINGS.get(state.getValue(TrackBlock.SHAPE));
+        if (casing.railways$getTrackCasing() == null || spec == null)
+            return Vec3.ZERO;
+        Identifier trackType = CRTrackMaterials.getType(trackBlock.getMaterial());
+        return new Vec3(
+            spec.getXShift(trackType),
+            (spec.getTopSurfacePixelHeight(trackType, casing.railways$isAlternate()) - 2) / 16f,
+            spec.getZShift(trackType)
+        );
+    }
+
+    public static Vec3 getOverlayShift(Level level, TrackTargetingBehaviour<?> target) {
+        BlockPos pos = target.getGlobalPosition();
+        BlockGetter blocks = level instanceof ClientLevel ? level.getChunkAt(pos) : level;
+        return getOverlayShift(blocks, pos, blocks.getBlockState(pos), target.getTargetBezier());
     }
 
     public static boolean overlayWillOverlap(TrackTargetingBehaviour<? extends TrackEdgePoint> target) {

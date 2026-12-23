@@ -18,10 +18,8 @@
 
 package com.railwayteam.railways.content.custom_tracks.monorail;
 
-import com.mojang.blaze3d.vertex.PoseStack;
 import com.railwayteam.railways.content.bogey_menu.handler.BogeyMenuHandlerServer;
 import com.railwayteam.railways.content.custom_bogeys.special.monobogey.AbstractMonoBogeyBlock;
-import com.railwayteam.railways.registry.CRBlockPartials;
 import com.railwayteam.railways.registry.CRBlocks;
 import com.railwayteam.railways.registry.CRBogeyStyles;
 import com.railwayteam.railways.registry.CRShapes;
@@ -37,13 +35,8 @@ import com.zurrtum.create.content.trains.track.TrackMaterial;
 import com.zurrtum.create.content.trains.track.TrackPropagator;
 import com.zurrtum.create.content.trains.track.TrackShape;
 import com.railwayteam.railways.shim.registrate.util.entry.BlockEntry;
-import com.zurrtum.create.client.flywheel.lib.model.baked.PartialModel;
-import com.zurrtum.create.client.flywheel.lib.transform.TransformStack;
 import com.zurrtum.create.catnip.data.Couple;
 import com.zurrtum.create.catnip.data.Pair;
-import com.zurrtum.create.catnip.math.AngleHelper;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.core.Direction;
@@ -152,14 +145,6 @@ public class MonorailTrackBlock extends TrackBlock {
             }
         }
         return CRShapes.MONORAIL_TRACK_FALLBACK;
-    }
-    @Environment(EnvType.CLIENT)
-    public PartialModel prepareAssemblyOverlay(BlockGetter world, BlockPos pos, BlockState state, Direction direction,
-                                               PoseStack ms) {
-        TransformStack.of(ms)
-            .rotateCentered(AngleHelper.rad(AngleHelper.horizontalAngle(direction)), Direction.UP)
-            .translateY(14/16f);
-        return CRBlockPartials.MONORAIL_TRACK_ASSEMBLING_OVERLAY;
     }
     @SuppressWarnings("deprecation") // deprecated to call, fine to implement
     public void randomTick(BlockState state, @NotNull ServerLevel level, @NotNull BlockPos pos, @NotNull RandomSource random) {
