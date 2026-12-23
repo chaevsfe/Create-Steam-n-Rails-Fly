@@ -769,6 +769,7 @@ public class ConductorEntity extends AbstractGolem {
         if (player.level() != level()) return false;
         if (player.getCamera() instanceof ConductorEntity c) c.stopViewing(player);
         currentlyViewing = new WeakReference<>(player);
+        keepViewerSurroundingsLoaded(player);
         player.camera = this;
         // ChunkMapMixin makes this native move use the conductor as its ticket/tracking-view
         // origin. Running it immediately avoids a one-tick empty view before ServerPlayer.tick.
@@ -776,6 +777,12 @@ public class ConductorEntity extends AbstractGolem {
         CRPackets.PACKETS.sendTo(player, new SetCameraViewPacket(this));
         resetPosition();
         return true;
+    }
+
+    private void keepViewerSurroundingsLoaded(ServerPlayer viewer) {
+        ServerLevel level = viewer.level();
+        int radius = Math.min(33, level.getServer().getPlayerList().getSimulationDistance() + 2);
+        level.getChunkSource().addTicketWithRadius(TicketType.ENDER_PEARL, viewer.chunkPosition(), radius);
     }
 
     public void stopViewing(ServerPlayer player) {
@@ -829,6 +836,11 @@ public class ConductorEntity extends AbstractGolem {
                 this.getInterpolation().cancel();
         }
         super.tick();
+        if (!level().isClientSide() && tickCount % 20 == 0) {
+            ServerPlayer viewer = currentlyViewing.get();
+            if (viewer != null && viewer.getCamera() == this && !viewer.hasDisconnected())
+                keepViewerSurroundingsLoaded(viewer);
+        }
         if (ventCooldown > 0) ventCooldown--;
         if (toolbox != null) toolbox.tick();
     }
