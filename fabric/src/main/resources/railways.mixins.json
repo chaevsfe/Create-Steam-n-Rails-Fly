@@ -83,6 +83,7 @@
     "MixinEnderMan",
     "MixinExplosionDamageCalculator",
     "MixinFluidNetworkFuelInterface",
+    "MixinGenericItemEmptying",
     "MixinGlobalRailwayManagerShadow",
     "MixinGlobalStationLimit",
     "MixinIOWorkerDataVersion",
