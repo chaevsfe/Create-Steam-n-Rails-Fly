@@ -10,13 +10,23 @@
 
 package com.railwayteam.railways.fabric_mixin.client;
 
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.llamalad7.mixinextras.sugar.Local;
 import com.railwayteam.railways.content.conductor.ConductorEntity;
+import com.railwayteam.railways.content.conductor.toolbox.MountedToolbox;
+import com.railwayteam.railways.content.conductor.toolbox.MountedToolboxEquipPacket;
+import com.railwayteam.railways.registry.CRPackets;
 import com.zurrtum.create.AllSynchedDatas;
 import com.zurrtum.create.client.content.equipment.toolbox.ToolboxHandlerClient;
+import com.zurrtum.create.content.equipment.toolbox.ToolboxBlockEntity;
+import com.zurrtum.create.infrastructure.packet.c2s.ToolboxEquipPacket;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.protocol.Packet;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
@@ -85,6 +95,21 @@ public class MixinToolboxHandlerClient {
     private static BlockEntity railways$getConductorToolbox(BlockEntity be) {
         ConductorEntity conductor = railways$conductorForSelectedSlot;
         return conductor == null ? be : conductor.getToolbox();
+    }
+
+    @WrapOperation(
+        method = "onPickItem",
+        at = @At(
+            value = "INVOKE",
+            target = "Lnet/minecraft/client/multiplayer/ClientPacketListener;send(Lnet/minecraft/network/protocol/Packet;)V"
+        )
+    )
+    private static void railways$pickFromConductorToolbox(ClientPacketListener connection, Packet<?> packet, Operation<Void> original,
+                                                          @Local ToolboxBlockEntity toolbox) {
+        if (toolbox instanceof MountedToolbox mounted && packet instanceof ToolboxEquipPacket equip)
+            CRPackets.PACKETS.send(new MountedToolboxEquipPacket(mounted.getParent(), equip.slot(), equip.hotbarSlot()));
+        else
+            original.call(connection, packet);
     }
 
     @Unique
