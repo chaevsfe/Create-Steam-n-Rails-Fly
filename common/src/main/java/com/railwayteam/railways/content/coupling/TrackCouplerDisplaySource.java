@@ -44,9 +44,10 @@ public class TrackCouplerDisplaySource extends DisplaySource {
         TrackCouplerBlockEntity.OperationInfo info = te.getOperationInfo();
         switch (info.mode()) {
             case NONE -> {
+                MutableComponent error = te.getClientInfo().error;
                 return ImmutableList.of(
                     Component.translatable("railways.display_source.coupler.no_action").withStyle(ChatFormatting.BOLD),
-                    te.getClientInfo().error
+                    error == null ? Component.empty() : error
                 );
             }
             case COUPLING -> {
