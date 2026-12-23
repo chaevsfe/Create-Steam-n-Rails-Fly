@@ -20,6 +20,7 @@ import com.railwayteam.railways.util.packet.SpyConductorInteractPacket;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.CameraType;
+import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
 import net.minecraft.client.multiplayer.ClientChunkCache;
@@ -45,6 +46,7 @@ public class ConductorPossessionController {
 	private static boolean wasSprintPressed;
 	private static boolean wasMounted;
 	private static final boolean[] wasMousePressed = new boolean[3];
+	private static boolean wasUseClicked;
 	private static boolean wasUsingBefore;
 	private static int positionReminder;
 
@@ -122,6 +124,9 @@ public class ConductorPossessionController {
 		Options options = mc.options;
 		if (start) {
 			Arrays.fill(wasMousePressed, false);
+			drainClicks(options.keyAttack);
+			drainClicks(options.keyPickItem);
+			wasUseClicked = drainClicks(options.keyUse);
 			if (wasMousePressed[0] = options.keyAttack.isDown())
 				options.keyAttack.setDown(false);
 			if (wasMousePressed[1] = options.keyUse.isDown())
@@ -131,10 +136,11 @@ public class ConductorPossessionController {
 		} else {
 			if (wasMousePressed[0])
 				options.keyAttack.setDown(true);
-			if (wasMousePressed[1]) {
+			if (wasMousePressed[1])
 				options.keyUse.setDown(true);
+			if (wasMousePressed[1] || wasUseClicked) {
 				if (!wasUsingBefore) {
-					wasUsingBefore = true;
+					wasUsingBefore = wasMousePressed[1];
 					HitResult hitResult = mc.hitResult;
 					if (hitResult != null && hitResult.getType() == HitResult.Type.BLOCK && mc.level != null
 						&& hitResult instanceof BlockHitResult blockHitResult
@@ -148,6 +154,14 @@ public class ConductorPossessionController {
 			if (wasMousePressed[2])
 				options.keyPickItem.setDown(true);
 		}
+	}
+
+	@Environment(EnvType.CLIENT)
+	private static boolean drainClicks(KeyMapping key) {
+		boolean clicked = false;
+		while (key.consumeClick())
+			clicked = true;
+		return clicked;
 	}
 
 	@Environment(EnvType.CLIENT)
