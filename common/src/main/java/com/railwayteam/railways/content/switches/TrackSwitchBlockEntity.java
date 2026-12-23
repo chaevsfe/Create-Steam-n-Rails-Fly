@@ -18,13 +18,13 @@
 
 package com.railwayteam.railways.content.switches;
 
-import com.mojang.blaze3d.vertex.PoseStack;
 import com.railwayteam.railways.Railways;
 import com.railwayteam.railways.content.switches.TrackSwitchBlock.SwitchConstraint;
 import com.railwayteam.railways.content.switches.TrackSwitchBlock.SwitchState;
+import com.railwayteam.railways.multiloader.Env;
 import com.railwayteam.railways.registry.CRBlockPartials;
 import com.railwayteam.railways.registry.CREdgePointTypes;
-import com.railwayteam.railways.registry.CRIcons;
+import com.zurrtum.create.Create;
 import com.zurrtum.create.api.contraption.transformable.TransformableBlockEntity;
 import com.zurrtum.create.content.contraptions.StructureTransform;
 import com.zurrtum.create.content.trains.graph.TrackEdge;
@@ -34,19 +34,13 @@ import com.zurrtum.create.content.trains.graph.TrackNodeLocation;
 import com.zurrtum.create.content.trains.track.TrackTargetingBehaviour;
 import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
 import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
-import com.zurrtum.create.client.foundation.blockEntity.behaviour.scrollValue.INamedIconOptions;
-import com.zurrtum.create.client.foundation.blockEntity.behaviour.scrollValue.ScrollOptionBehaviour;
-import com.zurrtum.create.client.foundation.gui.AllIcons;
+import com.zurrtum.create.foundation.blockEntity.behaviour.scrollValue.ServerScrollOptionBehaviour;
 import com.zurrtum.create.client.flywheel.lib.model.baked.PartialModel;
-import com.zurrtum.create.client.flywheel.lib.transform.TransformStack;
 import com.zurrtum.create.catnip.animation.LerpedFloat;
-import com.zurrtum.create.catnip.math.AngleHelper;
-import com.zurrtum.create.catnip.math.VecHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
@@ -75,7 +69,7 @@ public class TrackSwitchBlockEntity extends SmartBlockEntity implements Transfor
     private int lastAnalogOutput = 0;
     private final boolean[] previousPower = new boolean[6];
 
-    protected ScrollOptionBehaviour<AutoMode> autoMode;
+    protected ServerScrollOptionBehaviour<AutoMode> autoMode;
 
     int exitCount = 0; // client only
 
@@ -102,24 +96,9 @@ public class TrackSwitchBlockEntity extends SmartBlockEntity implements Transfor
     @ApiStatus.Internal
     public @Nullable PonderData ponderData;
 
-    enum AutoMode implements INamedIconOptions {
-        MANUAL_ONLY(CRIcons.I_SWITCH_MANUAL),
-        AUTO(CRIcons.I_SWITCH_AUTO)
-        ;
-
-        private final String translationKey;
-        private final AllIcons icon;
-
-        AutoMode(AllIcons icon) {
-            this.icon = icon;
-            this.translationKey = "railways.switch.auto_mode." + name().toLowerCase(Locale.ROOT);
-        }
-        public AllIcons getIcon() {
-            return icon;
-        }
-        public String getTranslationKey() {
-            return translationKey;
-        }
+    enum AutoMode {
+        MANUAL_ONLY,
+        AUTO
     }
 
     @Nullable
@@ -134,7 +113,26 @@ public class TrackSwitchBlockEntity extends SmartBlockEntity implements Transfor
     }
     public void addBehaviours(List<BlockEntityBehaviour<?>> behaviours) {
         behaviours.add(edgePoint = new TrackTargetingBehaviour<>(this, CREdgePointTypes.SWITCH));
+        if (isAutomatic()) {
+            autoMode = new ServerScrollOptionBehaviour<>(AutoMode.class, this);
+            autoMode.withCallback($ -> applyAutoMode());
+            behaviours.add(autoMode);
+            Env.CLIENT.runIfCurrent(() -> () -> behaviours.add(TrackSwitchModeScrollOptionBehaviour.create(this)));
+        }
     }
+
+    boolean shouldAutoTrainsSwitch() {
+        return autoMode != null && autoMode.get() == AutoMode.AUTO;
+    }
+
+    private void applyAutoMode() {
+        TrackSwitch sw = getSwitch();
+        if (sw == null || level == null || level.isClientSide())
+            return;
+        sw.setAutoTrainsSwitch(shouldAutoTrainsSwitch());
+        Create.RAILWAYS.markTracksDirty();
+    }
+
     public void transform(BlockEntity blockEntity, StructureTransform structureTransform) {
         edgePoint.transform(blockEntity, structureTransform);
     }
