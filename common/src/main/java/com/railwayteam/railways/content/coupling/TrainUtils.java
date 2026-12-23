@@ -147,8 +147,10 @@ public class TrainUtils {
         if (train.carriages.isEmpty())
             Create.RAILWAYS.removeTrain(train.id);
 
-        if (!tryToParkNearby(newTrain, 0.75))
-            standBeforeSignal(newTrain);
+        boolean atSignal = !tryToParkNearby(newTrain, 0.75) && standBeforeSignal(newTrain);
+        if (train.runtime.getSchedule() != null && !hasConductor(train) && hasConductor(newTrain)
+            && (!newTrain.hasForwardConductor() || atSignal))
+            moveSchedule(train, newTrain);
         newTrain.collectInitiallyOccupiedSignalBlocks();
 
         return newTrain;
@@ -296,12 +298,20 @@ public class TrainUtils {
         if (frontTrain.runtime.getSchedule() != null)
             dropSchedule(frontTrain, itemDropPos, itemDropLevel);
 
-        backTrain.navigation.cancelNavigation();
-        ScheduleRuntime runtime = backTrain.runtime;
+        moveSchedule(backTrain, frontTrain);
+    }
+
+    private static void moveSchedule(Train from, Train to) {
+        from.navigation.cancelNavigation();
+        ScheduleRuntime runtime = from.runtime;
         runtime.transitInterrupted();
-        runtime.train = frontTrain;
-        frontTrain.runtime = runtime;
-        backTrain.runtime = new ScheduleRuntime(backTrain);
+        runtime.train = to;
+        to.runtime = runtime;
+        from.runtime = new ScheduleRuntime(from);
+    }
+
+    private static boolean hasConductor(Train train) {
+        return train.hasForwardConductor() || train.hasBackwardConductor();
     }
 
     private static void dropSchedule(Train train, Vec3 pos, Level level) {
