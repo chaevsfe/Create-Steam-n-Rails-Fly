@@ -37,6 +37,7 @@ import com.zurrtum.create.content.trains.entity.Train;
 import com.zurrtum.create.content.trains.entity.TravellingPoint;
 import com.zurrtum.create.content.trains.graph.TrackNode;
 import com.zurrtum.create.content.trains.schedule.ScheduleRuntime;
+import com.zurrtum.create.content.trains.signal.SignalBoundary;
 import com.zurrtum.create.content.trains.signal.TrackEdgePoint;
 import com.zurrtum.create.content.trains.station.GlobalStation;
 import com.zurrtum.create.infrastructure.packet.s2c.AddTrainPacket;
@@ -46,6 +47,7 @@ import net.minecraft.world.Containers;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
+import org.apache.commons.lang3.mutable.MutableDouble;
 import org.apache.commons.lang3.mutable.MutableObject;
 
 import java.util.ArrayList;
@@ -54,7 +56,8 @@ import java.util.List;
 import java.util.UUID;
 
 public class TrainUtils {
-    private static final int FIRST = 0, BOTH = 3;
+    private static final int FIRST = 0, MIDDLE = 1, LAST = 2, BOTH = 3;
+    private static final double SIGNAL_REACH = 0.1, SIGNAL_ROOM = 0.02;
 
     public static Train splitTrain(Train train, int numberOffEnd) {
         if (((IHandcarTrain) train).railways$isHandcar())
@@ -144,20 +147,20 @@ public class TrainUtils {
         if (train.carriages.isEmpty())
             Create.RAILWAYS.removeTrain(train.id);
 
-        tryToParkNearby(newTrain, 0.75);
+        if (!tryToParkNearby(newTrain, 0.75))
+            standBeforeSignal(newTrain);
         newTrain.collectInitiallyOccupiedSignalBlocks();
 
         return newTrain;
     }
 
-    public static void tryToParkNearby(Train train, double maxDistance) {
+    public static boolean tryToParkNearby(Train train, double maxDistance) {
         if (train.carriages.isEmpty() || train.graph == null)
-            return;
+            return false;
         final double offsetDist = 0.05;
         Carriage leadingCarriage = train.carriages.get(0);
         int leadingType = train.carriages.size() == 1 ? BOTH : FIRST;
-        leadingCarriage.travel(null, train.graph, -offsetDist, null, null, leadingType);
-        TravellingPoint discoveryPoint = copy(leadingCarriage.getLeadingPoint());
+        TravellingPoint discoveryPoint = scoutBehindNose(train, offsetDist);
         MutableObject<GlobalStation> targetStation = new MutableObject<>(null);
         double distance = discoveryPoint.travel(train.graph, maxDistance + offsetDist,
             discoveryPoint.steer(TravellingPoint.SteerDirection.NONE, new Vec3(0, 1, 0)),
@@ -170,20 +173,54 @@ public class TrainUtils {
                 return false;
             });
 
-        if (targetStation.getValue() != null) {
-            Navigation oldNavigation = train.navigation;
-            ScheduleRuntime oldRuntime = train.runtime;
-            train.navigation = new Navigation(train);
-            train.runtime = new ScheduleRuntime(train);
-            train.navigation.destination = targetStation.getValue();
-            leadingCarriage.travel(null, train.graph, Math.max(0.01, distance) + offsetDist, discoveryPoint, null, leadingType);
-            targetStation.getValue().reserveFor(train);
-            train.navigation.train = null;
-            train.runtime = oldRuntime;
-            train.navigation = oldNavigation;
-        } else {
-            leadingCarriage.travel(null, train.graph, offsetDist, null, null, leadingType);
+        if (targetStation.getValue() == null)
+            return false;
+
+        Navigation oldNavigation = train.navigation;
+        ScheduleRuntime oldRuntime = train.runtime;
+        train.navigation = new Navigation(train);
+        train.runtime = new ScheduleRuntime(train);
+        train.navigation.destination = targetStation.getValue();
+        leadingCarriage.travel(null, train.graph, -offsetDist, null, null, leadingType);
+        leadingCarriage.travel(null, train.graph, Math.max(0.01, distance) + offsetDist, discoveryPoint, null, leadingType);
+        targetStation.getValue().reserveFor(train);
+        train.navigation.train = null;
+        train.runtime = oldRuntime;
+        train.navigation = oldNavigation;
+        return true;
+    }
+
+    private static boolean standBeforeSignal(Train train) {
+        if (train.carriages.isEmpty() || train.graph == null)
+            return false;
+        List<Carriage> carriages = train.carriages;
+        TravellingPoint scout = scoutBehindNose(train, SIGNAL_REACH);
+        MutableDouble signalAt = new MutableDouble(-1);
+        scout.travel(train.graph, SIGNAL_REACH + SIGNAL_ROOM, scout.follow(carriages.getFirst().getLeadingPoint()), (distance, couple) -> {
+            if (!(couple.getFirst() instanceof SignalBoundary))
+                return false;
+            signalAt.setValue(distance);
+            return true;
+        });
+        if (signalAt.doubleValue() < 0)
+            return false;
+
+        double back = SIGNAL_REACH + SIGNAL_ROOM - signalAt.doubleValue();
+        int last = carriages.size() - 1;
+        for (int i = last; i >= 0; i--) {
+            int type = last == 0 ? BOTH : i == 0 ? FIRST : i == last ? LAST : MIDDLE;
+            carriages.get(i).travel(null, train.graph, -back,
+                i == 0 ? null : carriages.get(i - 1).getTrailingPoint(),
+                i == last ? null : carriages.get(i + 1).getLeadingPoint(), type);
         }
+        return true;
+    }
+
+    private static TravellingPoint scoutBehindNose(Train train, double distance) {
+        Carriage leadingCarriage = train.carriages.getFirst();
+        TravellingPoint scout = copy(leadingCarriage.getLeadingPoint());
+        scout.travel(train.graph, -distance, scout.follow(leadingCarriage.leadingBogey().trailing()));
+        return scout;
     }
 
     private static TravellingPoint copy(TravellingPoint original) {
