@@ -21,13 +21,16 @@ package com.railwayteam.railways.fabric_mixin;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.railwayteam.railways.mixin_interfaces.IHandcarTrain;
 import com.railwayteam.railways.registry.CRTrackMaterials;
 import com.railwayteam.railways.util.MixinVariables;
 import com.zurrtum.create.content.trains.entity.Navigation;
+import com.zurrtum.create.content.trains.entity.Train;
 import com.zurrtum.create.content.trains.station.GlobalStation;
 import com.zurrtum.create.content.trains.track.TrackMaterial;
 import net.minecraft.resources.Identifier;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 
 import java.util.ArrayList;
@@ -35,6 +38,14 @@ import java.util.Set;
 
 @Mixin(value = Navigation.class, remap = false)
 public class MixinNavigation {
+	@Shadow
+	public Train train;
+
+	@WrapMethod(method = "findNearestApproachable(Z)Lcom/zurrtum/create/content/trains/station/GlobalStation;")
+	private GlobalStation railways$keepHandcarsFromStations(boolean forward, Operation<GlobalStation> original) {
+		return ((IHandcarTrain) train).railways$isHandcar() ? null : original.call(forward);
+	}
+
 	@WrapOperation(
 		method = "search(DDZLjava/util/ArrayList;Lcom/zurrtum/create/content/trains/entity/Navigation$StationTest;)V",
 		at = @At(value = "INVOKE", target = "Ljava/util/Set;contains(Ljava/lang/Object;)Z")
