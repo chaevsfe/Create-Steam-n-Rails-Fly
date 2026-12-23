@@ -1,5 +1,6 @@
 package com.railwayteam.railways.fabric_mixin;
 
+import com.railwayteam.railways.content.buffer.TrackBuffer;
 import com.railwayteam.railways.content.coupling.coupler.TrackCoupler;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
@@ -37,6 +38,9 @@ import java.util.UUID;
 public abstract class MixinTrainCoupler implements IOccupiedCouplers {
     @Shadow
     public TrackGraph graph;
+
+    @Shadow
+    public double speed;
 
     @Shadow
     public boolean updateSignalBlocks;
@@ -83,6 +87,10 @@ public abstract class MixinTrainCoupler implements IOccupiedCouplers {
             if (couple.getFirst() instanceof TrackCoupler coupler) {
                 railways$occupiedCouplers.add(coupler.getId());
                 return false;
+            }
+            if (couple.getFirst() instanceof TrackBuffer) {
+                speed = 0;
+                return true;
             }
             return original.test(distance, couple);
         };
