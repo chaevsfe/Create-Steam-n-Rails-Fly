@@ -70,6 +70,7 @@ public class TrackSwitchBlockEntity extends SmartBlockEntity implements Transfor
     private final boolean[] previousPower = new boolean[6];
 
     protected ServerScrollOptionBehaviour<AutoMode> autoMode;
+    private boolean autoModeUnset;
 
     int exitCount = 0; // client only
 
@@ -126,8 +127,22 @@ public class TrackSwitchBlockEntity extends SmartBlockEntity implements Transfor
     }
 
     private void applyAutoMode() {
+        autoModeUnset = false;
         TrackSwitch sw = getSwitch();
         if (sw == null || level == null || level.isClientSide())
+            return;
+        syncAutoMode(sw);
+    }
+
+    void syncAutoMode(TrackSwitch sw) {
+        if (autoMode == null)
+            return;
+        if (autoModeUnset) {
+            autoModeUnset = false;
+            if (sw.shouldAutoTrainsSwitch())
+                autoMode.setValue(AutoMode.AUTO.ordinal());
+        }
+        if (sw.shouldAutoTrainsSwitch() == shouldAutoTrainsSwitch())
             return;
         sw.setAutoTrainsSwitch(shouldAutoTrainsSwitch());
         Create.RAILWAYS.markTracksDirty();
@@ -276,6 +291,7 @@ public class TrackSwitchBlockEntity extends SmartBlockEntity implements Transfor
                     enterState(SwitchState.NORMAL);
                     return;
                 }
+                syncAutoMode(sw);
                 enterState(sw.getSwitchState());
                 if (getTargetAnalogOutput() != lastAnalogOutput) {
                     lastAnalogOutput = getTargetAnalogOutput();
@@ -450,6 +466,8 @@ public class TrackSwitchBlockEntity extends SmartBlockEntity implements Transfor
     protected void write(ValueOutput output, boolean clientPacket) {
         super.write(output, clientPacket);
 
+        if (autoModeUnset && !clientPacket)
+            output.discard("ScrollValue");
         if (clientPacket)
             output.putString("SwitchState", (state == null ? SwitchState.NORMAL : state).getSerializedName());
         output.putInt("AnalogOutput", lastAnalogOutput);
@@ -471,6 +489,8 @@ public class TrackSwitchBlockEntity extends SmartBlockEntity implements Transfor
             } catch (IllegalArgumentException e) {
                 Railways.LOGGER.error("Failed to read SwitchState", e);
             }
+        } else {
+            autoModeUnset = autoMode != null && input.getInt("ScrollValue").isEmpty();
         }
         lastAnalogOutput = input.getIntOr("AnalogOutput", 0);
         byte previousPowerState = input.getByteOr("PreviousPowerState", (byte) 0);
