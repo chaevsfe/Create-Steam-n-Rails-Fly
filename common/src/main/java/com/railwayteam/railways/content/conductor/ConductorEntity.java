@@ -767,7 +767,7 @@ public class ConductorEntity extends AbstractGolem {
         ServerPlayer current = currentlyViewing.get();
         if (current != null && current.getCamera() == this && current.isAlive() && current != player) return false;
         if (player.level() != level()) return false;
-        if (player.getCamera() instanceof ConductorEntity c) c.stopViewing(player);
+        if (player.getCamera() instanceof ConductorEntity c && c != this) c.stopViewing(player);
         currentlyViewing = new WeakReference<>(player);
         keepViewerSurroundingsLoaded(player);
         player.camera = this;
