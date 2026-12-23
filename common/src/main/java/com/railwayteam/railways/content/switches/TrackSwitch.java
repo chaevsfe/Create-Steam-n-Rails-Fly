@@ -84,6 +84,7 @@ public class TrackSwitch extends SingleBlockEntityEdgePoint {
 			te.calculateExits(this);
 			automatic = te.isAutomatic();
 			locked = te.isLocked();
+			autoTrainsSwitch = te.shouldAutoTrainsSwitch();
 		}
 		notifyTrains(tile.getLevel());
 	}
