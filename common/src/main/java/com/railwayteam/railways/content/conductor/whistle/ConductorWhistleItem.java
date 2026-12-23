@@ -341,6 +341,9 @@ public class ConductorWhistleItem extends TrackTargetingBlockItem {
 		for (Carriage carriage : train.carriages)
 			carriage.updateConductors();
 		train.runtime.setSchedule(schedule, true);
+		if (train.graph == null || train.derailed)
+			return InteractionResult.SUCCESS;
+
 		DiscoveredPath immediatePath = train.runtime.startCurrentInstruction(level);
 		if (immediatePath == null && temporaryFlagPos != null && temporaryTrackPos != null) {
 			level.setBlock(temporaryFlagPos, Blocks.AIR.defaultBlockState(), 3);
