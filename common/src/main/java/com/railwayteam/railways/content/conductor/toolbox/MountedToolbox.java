@@ -152,7 +152,7 @@ public class MountedToolbox extends ToolboxBlockEntity {
 
     @Override
     public boolean canPlayerUse(Player player) {
-        return player.distanceToSqr(parent) < 8 * 8;
+        return !isRemoved() && parent.isAlive() && player.distanceToSqr(parent) < 8 * 8;
     }
 
     public ItemStack getDisplayStack() {
