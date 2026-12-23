@@ -24,10 +24,15 @@ import com.railwayteam.railways.RailwaysClient;
 import com.railwayteam.railways.base.reload.ClientResourceReloadListener;
 import com.railwayteam.railways.content.buffer.headstock.fabric.CopycatHeadstockModelRegistration;
 import com.railwayteam.railways.content.conductor.fabric.ConductorCapItemRenderer;
+import com.railwayteam.railways.content.custom_tracks.generic_crossing.GenericCrossingBlock;
+import com.railwayteam.railways.content.palettes.boiler.BoilerBlock;
 import com.railwayteam.railways.events.ClientEvents;
 import com.railwayteam.railways.registry.CRParticleTypes;
 import com.railwayteam.railways.registry.fabric.CRBlockEntitiesClientImpl;
 import com.railwayteam.railways.registry.fabric.client.CRTooltipBehaviours;
+import com.zurrtum.create.client.AllExtensions;
+import com.zurrtum.create.content.decoration.slidingDoor.SlidingDoorBlock;
+import com.zurrtum.create.content.trains.track.TrackBlock;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -44,12 +49,14 @@ import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.EntityRenderers;
 import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.level.block.Block;
 
 import java.util.function.Consumer;
 import java.util.function.Supplier;
@@ -65,7 +72,18 @@ public class RailwaysClientImpl implements ClientModInitializer {
 		}
 		ConductorCapItemRenderer.register();
 		CRParticleTypes.registerFactories();
+		registerBigOutlines();
 		registerClientEvents();
+	}
+
+	private static void registerBigOutlines() {
+		for (Block block : BuiltInRegistries.BLOCK) {
+			if (!BuiltInRegistries.BLOCK.getKey(block).getNamespace().equals(Railways.MOD_ID))
+				continue;
+			if (block instanceof TrackBlock || block instanceof GenericCrossingBlock
+				|| block instanceof BoilerBlock || block instanceof SlidingDoorBlock)
+				AllExtensions.BIG_OUTLINE.add(block);
+		}
 	}
 
 	private static void registerJeiCompat() {
