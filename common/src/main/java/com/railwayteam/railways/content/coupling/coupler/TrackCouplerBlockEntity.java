@@ -51,6 +51,7 @@ import com.zurrtum.create.catnip.nbt.NBTHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
@@ -674,8 +675,8 @@ public class TrackCouplerBlockEntity extends SmartBlockEntity implements Transfo
             trainName1 = tag.getString("trainName1").orElse("");
             trainName2 = tag.getString("trainName2").orElse("");
             edgePointsOk = tag.getBoolean("edgePointsOk").orElse(false);
-            error = null;
-            error2 = null;
+            error = tag.read("error", ComponentSerialization.CODEC).map(Component::copy).orElse(null);
+            error2 = tag.read("error2", ComponentSerialization.CODEC).map(Component::copy).orElse(null);
         }
 
         public CompoundTag write() {
@@ -684,6 +685,8 @@ public class TrackCouplerBlockEntity extends SmartBlockEntity implements Transfo
             tag.putString("trainName1", trainName1);
             tag.putString("trainName2", trainName2);
             tag.putBoolean("edgePointsOk", edgePointsOk);
+            tag.storeNullable("error", ComponentSerialization.CODEC, error);
+            tag.storeNullable("error2", ComponentSerialization.CODEC, error2);
             return tag;
         }
     }
