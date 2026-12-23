@@ -20,6 +20,7 @@ package com.railwayteam.railways.content.qol;
 
 import com.railwayteam.railways.content.buffer.TrackBufferBlockEntity;
 import com.railwayteam.railways.content.coupling.coupler.SecondaryTrackTargetingBehaviour;
+import com.railwayteam.railways.mixin.AccessorTrackTargetingBehavior;
 import com.railwayteam.railways.util.EntityUtils;
 import com.zurrtum.create.content.equipment.wrench.WrenchItem;
 import com.zurrtum.create.content.trains.graph.TrackEdge;
@@ -28,7 +29,6 @@ import com.zurrtum.create.content.trains.graph.TrackGraphHelper;
 import com.zurrtum.create.content.trains.graph.TrackGraphLocation;
 import com.zurrtum.create.content.trains.graph.TrackNode;
 import com.zurrtum.create.content.trains.signal.SignalBlockEntity;
-import com.zurrtum.create.content.trains.signal.SignalBoundary;
 import com.zurrtum.create.content.trains.signal.SingleBlockEntityEdgePoint;
 import com.zurrtum.create.content.trains.track.ITrackBlock;
 import com.zurrtum.create.client.content.trains.track.TrackBlockOutline;
@@ -36,6 +36,7 @@ import com.zurrtum.create.client.content.trains.track.TrackBlockOutline.BezierPo
 import com.zurrtum.create.content.trains.track.TrackTargetingBehaviour;
 import com.zurrtum.create.client.catnip.outliner.Outliner;
 import com.zurrtum.create.catnip.theme.Color;
+import com.zurrtum.create.infrastructure.config.AllConfigs;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -45,12 +46,14 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
-import org.apache.commons.lang3.mutable.MutableInt;
 
 import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
 
 @Environment(EnvType.CLIENT)
 public class TrackEdgePointHighlighter {
@@ -78,6 +81,7 @@ public class TrackEdgePointHighlighter {
                 BlockState state = level.getBlockState(pos);
                 Vec3 lookAngle = player.getLookAngle();
                 TrackGraphLocation loc = null;
+                BlockPos trackPos = pos;
 
                 if (state.getBlock() instanceof ITrackBlock track) {
                     loc = TrackGraphHelper.getGraphLocationAt(level, pos, track.getNearestTrackAxis(level, pos, state, lookAngle)
@@ -87,9 +91,10 @@ public class TrackEdgePointHighlighter {
                 if (loc == null) {
                     BezierPointSelection bezier = TrackBlockOutline.result;
                     if (bezier != null) {
+                        trackPos = bezier.blockEntity().getBlockPos();
                         loc = TrackGraphHelper.getBezierGraphLocationAt(
                             level,
-                            bezier.blockEntity().getBlockPos(),
+                            trackPos,
                             lookAngle.dot(bezier.direction()) < 0
                                 ? Direction.AxisDirection.POSITIVE
                                 : Direction.AxisDirection.NEGATIVE,
@@ -107,6 +112,7 @@ public class TrackEdgePointHighlighter {
                         return;
 
                     TrackGraphLocation finalLoc = loc;
+                    BlockPos targetPos = trackPos;
                     edge.getEdgeData().getPoints().stream().sorted((a, b) -> {
                             double distA = Math.abs(a.getLocationOn(edge) - finalLoc.position);
                             double distB = Math.abs(b.getLocationOn(edge) - finalLoc.position);
@@ -115,21 +121,32 @@ public class TrackEdgePointHighlighter {
                         .limit(1).forEach(point -> {
                             if (point instanceof SingleBlockEntityEdgePoint single && single.getBlockEntityPos() != null) {
                                 showOutlinesFrom(mc.level.getBlockEntity(single.getBlockEntityPos()), single.getBlockEntityPos(), 0, true);
-                            } else if (point instanceof SignalBoundary signal) {
-                                MutableInt index = new MutableInt(0);
-                                //noinspection CodeBlock2Expr
-                                signal.blockEntities.forEach(positions -> {
-                                    positions.keySet().forEach(pos2 -> {
-                                        if (pos2 != null) {
-                                            showOutlinesFrom(mc.level.getBlockEntity(pos2), pos2, index.getAndAdd(1), true);
-                                        }
-                                    });
-                                });
+                            } else {
+                                showOutlinesFromBoundBlocks(level, targetPos, point.getId());
                             }
                         });
                 }
             }
         }
+    }
+
+    private static void showOutlinesFromBoundBlocks(ClientLevel level, BlockPos trackPos, UUID pointId) {
+        int reach = AllConfigs.server().trains.maxTrackPlacementLength.get() + 16;
+        List<BlockEntity> bound = new ArrayList<>();
+        for (int x = trackPos.getX() - reach >> 4; x <= trackPos.getX() + reach >> 4; x++) {
+            for (int z = trackPos.getZ() - reach >> 4; z <= trackPos.getZ() + reach >> 4; z++) {
+                LevelChunk chunk = level.getChunkSource().getChunkNow(x, z);
+                if (chunk == null)
+                    continue;
+                for (BlockEntity be : chunk.getBlockEntities().values()) {
+                    TrackTargetingBehaviour<?> target = TrackTargetingBehaviour.get(be, TrackTargetingBehaviour.TYPE);
+                    if (target != null && pointId.equals(((AccessorTrackTargetingBehavior) target).getId()))
+                        bound.add(be);
+                }
+            }
+        }
+        for (int i = 0; i < bound.size(); i++)
+            showOutlinesFrom(bound.get(i), bound.get(i).getBlockPos(), i, true);
     }
 
     private static boolean showOutlinesFrom(BlockEntity be, BlockPos pos, int index, boolean padHovered) {
