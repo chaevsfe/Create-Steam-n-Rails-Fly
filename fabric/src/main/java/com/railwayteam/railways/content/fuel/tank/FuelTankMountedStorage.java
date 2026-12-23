@@ -59,6 +59,11 @@ public class FuelTankMountedStorage
     }
 
     @Override
+    public boolean isValid(int slot, FluidStack stack) {
+        return wrapped.isValid(slot, stack);
+    }
+
+    @Override
     public boolean isDirty() {
         return dirty;
     }
