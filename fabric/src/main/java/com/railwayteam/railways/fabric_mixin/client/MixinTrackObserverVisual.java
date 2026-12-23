@@ -12,11 +12,13 @@ package com.railwayteam.railways.fabric_mixin.client;
 
 import com.railwayteam.railways.content.custom_tracks.phantom.PhantomSpriteManager;
 import com.railwayteam.railways.content.custom_tracks.phantom.PhantomTrackOverlays;
+import com.railwayteam.railways.util.CustomTrackOverlayRendering;
 import com.zurrtum.create.client.content.trains.observer.TrackObserverVisual;
 import com.zurrtum.create.client.flywheel.api.visualization.VisualizationContext;
 import com.zurrtum.create.client.flywheel.lib.visual.AbstractBlockEntityVisual;
 import com.zurrtum.create.content.trains.observer.TrackObserverBlockEntity;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.phys.Vec3;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
@@ -32,6 +34,9 @@ public abstract class MixinTrackObserverVisual extends AbstractBlockEntityVisual
     @Unique
     private Boolean railways$phantomVisible;
 
+    @Unique
+    private Vec3 railways$overlayShift;
+
     public MixinTrackObserverVisual(VisualizationContext ctx, TrackObserverBlockEntity blockEntity, float partialTick) {
         super(ctx, blockEntity, partialTick);
     }
@@ -44,5 +49,14 @@ public abstract class MixinTrackObserverVisual extends AbstractBlockEntityVisual
         railways$phantomVisible = visible;
         if (PhantomTrackOverlays.mayTargetPhantom(blockEntity.getLevel(), blockEntity.edgePoint))
             oldTargetPos = null;
+    }
+
+    @Inject(method = "setupVisual", at = @At("HEAD"))
+    private void railways$refreshOnCasingChange(CallbackInfo ci) {
+        Vec3 shift = CustomTrackOverlayRendering.getOverlayShift(blockEntity.getLevel(), blockEntity.edgePoint);
+        if (shift.equals(railways$overlayShift))
+            return;
+        railways$overlayShift = shift;
+        oldTargetPos = null;
     }
 }
