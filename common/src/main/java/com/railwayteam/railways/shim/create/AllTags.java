@@ -40,12 +40,16 @@ public class AllTags {
         TRACK_NUGGETS("track_nuggets"),
         TRACKS("tracks"),
         UPRIGHT_ON_BELT("upright_on_belt"),
-        WRENCH("wrench");
+        WRENCH("c", "tools/wrench");
 
         public final TagKey<Item> tag;
 
         AllItemTags(String path) {
-            tag = TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath("create", path));
+            this("create", path);
+        }
+
+        AllItemTags(String namespace, String path) {
+            tag = TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(namespace, path));
         }
 
         public boolean matches(Item item) {
