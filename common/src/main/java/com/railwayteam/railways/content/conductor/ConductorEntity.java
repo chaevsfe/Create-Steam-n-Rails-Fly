@@ -984,6 +984,7 @@ public class ConductorEntity extends AbstractGolem {
 
     @Override
     protected void dropCustomDeathLoot(@NotNull ServerLevel level, @NotNull DamageSource src, boolean recentlyHit) {
+        setGuaranteedDrop(EquipmentSlot.HEAD);
         super.dropCustomDeathLoot(level, src, recentlyHit);
         Job job = getJob();
         ItemStack holding = this.unequipToolbox();
