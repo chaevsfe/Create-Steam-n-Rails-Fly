@@ -108,6 +108,12 @@ public abstract class MixinTrainCoupler implements IOccupiedCouplers {
      */
     @Inject(method = "collectInitiallyOccupiedSignalBlocks", at = @At("TAIL"))
     private void railways$reAddOccupiedCouplers(CallbackInfo ci) {
+        railways$rescanCouplers();
+    }
+
+    @Override
+    public void railways$rescanCouplers() {
+        railways$occupiedCouplers.clear();
         TravellingPoint trailingPoint = carriages.getLast().getTrailingPoint();
         if (trailingPoint.edge == null)
             return;
