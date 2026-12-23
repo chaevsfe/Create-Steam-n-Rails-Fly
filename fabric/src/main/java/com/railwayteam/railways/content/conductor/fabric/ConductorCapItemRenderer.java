@@ -51,10 +51,14 @@ public class ConductorCapItemRenderer implements ArmorRenderer {
 		if (!(stack.getItem() instanceof ConductorCapItem cap))
 			return;
 
-		ConductorCapModel<?> model = new ConductorCapModel<>(
-			Minecraft.getInstance().getEntityModels().bakeLayer(ConductorCapModel.LAYER_LOCATION));
 		matrices.pushPose();
 		contextModel.getHead().translateAndRotate(matrices);
+		if (ConductorCapLayer.submitCustomCap(matrices, submitter, stack, state, light, false)) {
+			matrices.popPose();
+			return;
+		}
+		ConductorCapModel<?> model = new ConductorCapModel<>(
+			Minecraft.getInstance().getEntityModels().bakeLayer(ConductorCapModel.LAYER_LOCATION));
 		// Match the conductor entity cap: render in head-local space so pitch, yaw, and roll all follow the head.
 		matrices.translate(0.0F, 0.0F, -0.25F / 16.0F);
 		submitter.submitModel((Model) model, state, matrices, ConductorCapLayer.entityCutoutNoCull(cap.textureId),

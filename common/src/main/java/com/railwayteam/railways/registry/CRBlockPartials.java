@@ -26,6 +26,7 @@ import com.zurrtum.create.catnip.data.Couple;
 import com.zurrtum.create.client.catnip.lang.Lang;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.DyeColor;
+import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.NotNull;
 
 import javax.annotation.Nullable;
@@ -67,6 +68,14 @@ public class CRBlockPartials {
         CUSTOM_CONDUCTOR_ONLY_CAPS.put(itemName, PartialModel.of(Railways.asResource("entity/dev_caps/"+modelLoc)));
         if (preventTilting)
             NO_TILT_CAPS.add(itemName);
+    }
+
+    public static @Nullable PartialModel getCustomConductorCap(ItemStack stack, boolean onConductor) {
+        String name = stack.getHoverName().getString();
+        if (name.startsWith("[sus]"))
+            name = name.substring(5);
+        PartialModel cap = onConductor ? CUSTOM_CONDUCTOR_ONLY_CAPS.get(name) : null;
+        return cap == null ? CUSTOM_CONDUCTOR_CAPS.get(name) : cap;
     }
 
     public static boolean shouldPreventTiltingCap(String name) {

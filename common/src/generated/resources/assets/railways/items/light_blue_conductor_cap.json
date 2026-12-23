@@ -1,6 +1,251 @@
 {
   "model": {
-    "type": "minecraft:model",
-    "model": "railways:item/light_blue_conductor_cap"
+    "type": "minecraft:select",
+    "property": "minecraft:component",
+    "component": "minecraft:custom_name",
+    "cases": [
+      {
+        "when": "Slimeist",
+        "model": {
+          "type": "minecraft:model",
+          "model": "railways:entity/dev_caps/slimeist"
+        }
+      },
+      {
+        "when": "[sus]Slimeist",
+        "model": {
+          "type": "minecraft:model",
+          "model": "railways:entity/dev_caps/slimeist"
+        }
+      },
+      {
+        "when": "bosbesballon",
+        "model": {
+          "type": "minecraft:model",
+          "model": "railways:entity/dev_caps/bosbesballon"
+        }
+      },
+      {
+        "when": "[sus]bosbesballon",
+        "model": {
+          "type": "minecraft:model",
+          "model": "railways:entity/dev_caps/bosbesballon"
+        }
+      },
+      {
+        "when": "SpottyTheTurtle",
+        "model": {
+          "type": "minecraft:model",
+          "model": "railways:entity/dev_caps/turtle"
+        }
+      },
+      {
+        "when": "[sus]SpottyTheTurtle",
+        "model": {
+          "type": "minecraft:model",
+          "model": "railways:entity/dev_caps/turtle"
+        }
+      },
+      {
+        "when": "RileyHighline",
+        "model": {
+          "type": "minecraft:model",
+          "model": "railways:entity/dev_caps/rileyhighline"
+        }
+      },
+      {
+        "when": "[sus]RileyHighline",
+        "model": {
+          "type": "minecraft:model",
+          "model": "railways:entity/dev_caps/rileyhighline"
+        }
+      },
+      {
+        "when": "TiesToetToet",
+        "model": {
+          "type": "minecraft:model",
+          "model": "railways:entity/dev_caps/tiestoettoet"
+        }
+      },
+      {
+        "when": "[sus]TiesToetToet",
+        "model": {
+          "type": "minecraft:model",
+          "model": "railways:entity/dev_caps/tiestoettoet"
+        }
+      },
+      {
+        "when": "LemmaEOF",
+        "model": {
+          "type": "minecraft:model",
+          "model": "railways:entity/dev_caps/headphones"
+        }
+      },
+      {
+        "when": "[sus]LemmaEOF",
+        "model": {
+          "type": "minecraft:model",
+          "model": "railways:entity/dev_caps/headphones"
+        }
+      },
+      {
+        "when": "To0pa",
+        "model": {
+          "type": "minecraft:model",
+          "model": "railways:entity/dev_caps/stonks_hat"
+        }
+      },
+      {
+        "when": "[sus]To0pa",
+        "model": {
+          "type": "minecraft:model",
+          "model": "railways:entity/dev_caps/stonks_hat"
+        }
+      },
+      {
+        "when": "Furti_Two",
+        "model": {
+          "type": "minecraft:model",
+          "model": "railways:entity/dev_caps/stonks_hat_blue"
+        }
+      },
+      {
+        "when": "[sus]Furti_Two",
+        "model": {
+          "type": "minecraft:model",
+          "model": "railways:entity/dev_caps/stonks_hat_blue"
+        }
+      },
+      {
+        "when": "Aypierre",
+        "model": {
+          "type": "minecraft:model",
+          "model": "railways:entity/dev_caps/stonks_hat_red"
+        }
+      },
+      {
+        "when": "[sus]Aypierre",
+        "model": {
+          "type": "minecraft:model",
+          "model": "railways:entity/dev_caps/stonks_hat_red"
+        }
+      },
+      {
+        "when": "NeonCityDrifter",
+        "model": {
+          "type": "minecraft:model",
+          "model": "railways:entity/dev_caps/neoncitydrifter"
+        }
+      },
+      {
+        "when": "[sus]NeonCityDrifter",
+        "model": {
+          "type": "minecraft:model",
+          "model": "railways:entity/dev_caps/neoncitydrifter"
+        }
+      },
+      {
+        "when": "demondj2002",
+        "model": {
+          "type": "minecraft:model",
+          "model": "railways:entity/dev_caps/demon"
+        }
+      },
+      {
+        "when": "[sus]demondj2002",
+        "model": {
+          "type": "minecraft:model",
+          "model": "railways:entity/dev_caps/demon"
+        }
+      },
+      {
+        "when": "littlechasiu",
+        "model": {
+          "type": "minecraft:model",
+          "model": "railways:entity/dev_caps/littlechasiu"
+        }
+      },
+      {
+        "when": "[sus]littlechasiu",
+        "model": {
+          "type": "minecraft:model",
+          "model": "railways:entity/dev_caps/littlechasiu"
+        }
+      },
+      {
+        "when": "IThundxr",
+        "model": {
+          "type": "minecraft:model",
+          "model": "railways:entity/dev_caps/crown"
+        }
+      },
+      {
+        "when": "[sus]IThundxr",
+        "model": {
+          "type": "minecraft:model",
+          "model": "railways:entity/dev_caps/crown"
+        }
+      },
+      {
+        "when": "rabbitminers",
+        "model": {
+          "type": "minecraft:model",
+          "model": "railways:entity/dev_caps/rabbitminers"
+        }
+      },
+      {
+        "when": "[sus]rabbitminers",
+        "model": {
+          "type": "minecraft:model",
+          "model": "railways:entity/dev_caps/rabbitminers"
+        }
+      },
+      {
+        "when": "TropheusJay",
+        "model": {
+          "type": "minecraft:model",
+          "model": "railways:entity/dev_caps/tropheusjay"
+        }
+      },
+      {
+        "when": "[sus]TropheusJay",
+        "model": {
+          "type": "minecraft:model",
+          "model": "railways:entity/dev_caps/tropheusjay"
+        }
+      },
+      {
+        "when": "cshcrafter",
+        "model": {
+          "type": "minecraft:model",
+          "model": "railways:entity/dev_caps/cshcrafter"
+        }
+      },
+      {
+        "when": "[sus]cshcrafter",
+        "model": {
+          "type": "minecraft:model",
+          "model": "railways:entity/dev_caps/cshcrafter"
+        }
+      },
+      {
+        "when": "pride",
+        "model": {
+          "type": "minecraft:model",
+          "model": "railways:entity/dev_caps/pride"
+        }
+      },
+      {
+        "when": "[sus]pride",
+        "model": {
+          "type": "minecraft:model",
+          "model": "railways:entity/dev_caps/pride"
+        }
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "railways:item/light_blue_conductor_cap"
+    }
   }
 }
