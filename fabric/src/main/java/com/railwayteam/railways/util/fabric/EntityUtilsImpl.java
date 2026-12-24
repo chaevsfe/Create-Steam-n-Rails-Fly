@@ -51,7 +51,7 @@ public class EntityUtilsImpl {
     }
 
     public static double getReachDistance(Player player) {
-        return 4.5;
+        return player.blockInteractionRange();
     }
 
     public static boolean handleUseEvent(Player player, InteractionHand hand, BlockHitResult hit) {

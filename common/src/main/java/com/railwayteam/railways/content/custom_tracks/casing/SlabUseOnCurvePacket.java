@@ -36,6 +36,8 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 public class SlabUseOnCurvePacket implements C2SPacket {
+    private static final double REACH_SLACK = 2.5;
+
     private final BlockPos pos;
     private final BlockPos targetPos;
     private final BlockPos soundSource;
@@ -68,17 +70,17 @@ public class SlabUseOnCurvePacket implements C2SPacket {
         BezierConnection connection = trackBE.getConnections().get(targetPos);
         if (connection == null)
             return;
-        Vec3 anchor = Vec3.atCenterOf(soundSource);
-        if (!liesOnCurve(connection, anchor))
+        if (!liesOnCurve(connection, Vec3.atCenterOf(soundSource)))
             return;
-        double reach = EntityUtils.getReachDistance(player) + 1;
-        if (player.distanceToSqr(anchor) > reach * reach)
+        if (!player.isWithinBlockInteractionRange(soundSource, REACH_SLACK))
             return;
         if (CRTrackMaterials.getType(connection.getMaterial()) == CRTrackMaterials.CRTrackType.MONORAIL)
             return;
 
-        ItemStack handStack = player.getItemInHand(InteractionHand.MAIN_HAND);
         IHasTrackCasing casing = (IHasTrackCasing) connection;
+        ItemStack handStack = player.getItemInHand(InteractionHand.MAIN_HAND);
+        if (handStack.isEmpty() && casing.railways$getTrackCasing() == null)
+            handStack = player.getItemInHand(InteractionHand.OFF_HAND);
 
         if (handStack.isEmpty()) {
             Block currentCasing = casing.railways$getTrackCasing();
