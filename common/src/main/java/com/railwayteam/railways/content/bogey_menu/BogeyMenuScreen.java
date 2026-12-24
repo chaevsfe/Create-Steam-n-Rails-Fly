@@ -381,6 +381,8 @@ public class BogeyMenuScreen extends AbstractSimiScreen {
 	}
 
 	private void scrollTo(float pos) {
+		if (!canScroll())
+			scrollOffs = 0;
 		List<BogeyEntry> bogies = selectedCategory.getBogeyEntryList();
 		float listSize = bogies.size() - 6;
 		int index = Math.max(0, (int) (pos * listSize + 0.5));
