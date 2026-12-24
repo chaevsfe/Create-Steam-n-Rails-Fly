@@ -43,7 +43,7 @@ public class CopycatVentModel extends CopycatModel {
                                     RandomSource random, List<BlockStateModelPart> parts) {
         if (ClientHandler.isPlayerMountedOnCamera() || state.getValue(VentBlock.CONDUCTOR_VISIBLE)) {
             // Show the vent grate model itself
-            model.collectParts(random, parts);
+            getModelOf(state.setValue(VentBlock.CONDUCTOR_VISIBLE, true)).collectParts(random, parts);
             return;
         }
         // No material applied — show the hollow-frame copycat indicator (create:block/copycat_base
