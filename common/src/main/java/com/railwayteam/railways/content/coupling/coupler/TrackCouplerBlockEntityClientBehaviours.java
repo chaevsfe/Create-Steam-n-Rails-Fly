@@ -44,6 +44,7 @@ public class TrackCouplerBlockEntityClientBehaviours {
         ) {
             {
                 needsWrench = true;
+                behaviour = be.edgeSpacingScroll;
             }
 
             @Override

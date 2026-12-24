@@ -54,6 +54,7 @@ final class TrackSwitchModeScrollOptionBehaviour extends ScrollOptionBehaviour<T
             new SwitchValueBoxTransform()
         );
         needsWrench = true;
+        behaviour = blockEntity.autoMode;
     }
 
     static BlockEntityBehaviour<?> create(TrackSwitchBlockEntity blockEntity) {
