@@ -31,6 +31,7 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.StringUtil;
+import net.minecraft.util.profiling.Profiler;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -86,6 +87,7 @@ public abstract class MixinStationBlock {
             else if (!station.tryEnterAssemblyMode())
                 return false;
             station.assemble(deployer.getUUID());
+            deployer.level().getChunkSource().broadcastChangedChunks(Profiler.get());
             station.assemblyLength = 0;
             StationBlockEntity.assemblyAreas.get(level).remove(pos);
             return true;
