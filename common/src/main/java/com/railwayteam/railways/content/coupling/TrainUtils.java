@@ -19,6 +19,7 @@
 package com.railwayteam.railways.content.coupling;
 
 import com.railwayteam.railways.Railways;
+import com.railwayteam.railways.content.schedule.StationLoadedCondition;
 import com.railwayteam.railways.mixin.AccessorTrain;
 import com.railwayteam.railways.mixin_interfaces.IHandcarTrain;
 import com.railwayteam.railways.multiloader.PlayerSelection;
@@ -37,6 +38,9 @@ import com.zurrtum.create.content.trains.entity.Train;
 import com.zurrtum.create.content.trains.entity.TravellingPoint;
 import com.zurrtum.create.content.trains.graph.TrackNode;
 import com.zurrtum.create.content.trains.schedule.ScheduleRuntime;
+import com.zurrtum.create.content.trains.schedule.condition.ScheduleWaitCondition;
+import com.zurrtum.create.content.trains.schedule.condition.StationPoweredCondition;
+import com.zurrtum.create.content.trains.schedule.condition.StationUnloadedCondition;
 import com.zurrtum.create.content.trains.signal.SignalBoundary;
 import com.zurrtum.create.content.trains.signal.TrackEdgePoint;
 import com.zurrtum.create.content.trains.station.GlobalStation;
@@ -319,6 +323,27 @@ public class TrainUtils {
         runtime.train = to;
         to.runtime = runtime;
         from.runtime = new ScheduleRuntime(from);
+        if (runtime.state == ScheduleRuntime.State.POST_TRANSIT && to.getCurrentStation() == null && waitsForStation(runtime)) {
+            runtime.state = ScheduleRuntime.State.PRE_TRANSIT;
+            runtime.currentEntry++;
+        }
+    }
+
+    private static boolean waitsForStation(ScheduleRuntime runtime) {
+        if (runtime.currentEntry >= runtime.getSchedule().entries.size())
+            return false;
+        List<List<ScheduleWaitCondition>> conditions = runtime.getSchedule().entries.get(runtime.currentEntry).conditions;
+        for (int i = 0; i < conditions.size(); i++) {
+            List<ScheduleWaitCondition> column = conditions.get(i);
+            if (column.stream().skip(runtime.conditionProgress.get(i)).noneMatch(TrainUtils::needsStation))
+                return false;
+        }
+        return !conditions.isEmpty();
+    }
+
+    private static boolean needsStation(ScheduleWaitCondition condition) {
+        return condition instanceof StationPoweredCondition || condition instanceof StationUnloadedCondition
+            || condition instanceof StationLoadedCondition;
     }
 
     private static boolean hasConductor(Train train) {
