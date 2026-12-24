@@ -838,7 +838,9 @@ public class ConductorEntity extends AbstractGolem {
         super.tick();
         if (!level().isClientSide() && tickCount % 20 == 0) {
             ServerPlayer viewer = currentlyViewing.get();
-            if (viewer != null && viewer.getCamera() == this && !viewer.hasDisconnected())
+            if (viewer != null && (!viewer.isAlive() || viewer.hasDisconnected()))
+                currentlyViewing.clear();
+            else if (viewer != null && viewer.getCamera() == this)
                 keepViewerSurroundingsLoaded(viewer);
         }
         if (ventCooldown > 0) ventCooldown--;
