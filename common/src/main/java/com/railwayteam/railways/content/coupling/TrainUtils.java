@@ -322,6 +322,7 @@ public class TrainUtils {
         runtime.transitInterrupted();
         runtime.train = to;
         to.runtime = runtime;
+        to.throttle = from.throttle;
         from.runtime = new ScheduleRuntime(from);
         if (runtime.state == ScheduleRuntime.State.POST_TRANSIT && to.getCurrentStation() == null && waitsForStation(runtime)) {
             runtime.state = ScheduleRuntime.State.PRE_TRANSIT;
