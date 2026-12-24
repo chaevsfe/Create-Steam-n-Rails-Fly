@@ -36,6 +36,7 @@ import com.zurrtum.create.client.ponder.foundation.PonderScene;
 import com.zurrtum.create.client.ponder.foundation.instruction.PonderInstruction;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 
@@ -124,7 +125,7 @@ public class DoorScenes {
             .pointAt(blockSurface)
             .placeNearTarget()
             .attachKeyFrame()
-            .sharedText("behaviour_modify_value_panel");
+            .sharedText(Identifier.fromNamespaceAndPath("create", "behaviour_modify_value_panel"));
         scene.idle(70);
 
         Vec3 upperDoorSurface = util.vector().blockSurface(doorTopPos, Direction.NORTH);
