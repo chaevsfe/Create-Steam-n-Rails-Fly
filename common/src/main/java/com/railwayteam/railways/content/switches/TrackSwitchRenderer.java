@@ -19,14 +19,18 @@
 package com.railwayteam.railways.content.switches;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.railwayteam.railways.content.switches.TrackSwitchBlock.SwitchState;
+import com.railwayteam.railways.content.switches.TrackSwitchBlockEntity.PonderData;
 import com.railwayteam.railways.registry.CRBlockPartials;
 import com.railwayteam.railways.util.CustomTrackOverlayRendering;
 import com.zurrtum.create.catnip.math.AngleHelper;
+import com.zurrtum.create.catnip.theme.Color;
 import com.zurrtum.create.client.catnip.render.CachedBuffers;
 import com.zurrtum.create.client.catnip.render.SuperByteBuffer;
 import com.zurrtum.create.client.catnip.render.SuperByteBufferRenderState;
 import com.zurrtum.create.client.flywheel.lib.model.baked.PartialModel;
 import com.zurrtum.create.client.foundation.blockEntity.renderer.SmartBlockEntityRenderer;
+import com.zurrtum.create.client.ponder.api.level.PonderLevel;
 import com.zurrtum.create.content.trains.track.ITrackBlock;
 import com.zurrtum.create.content.trains.track.TrackTargetingBehaviour;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -40,6 +44,8 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
+
+import java.util.Map;
 
 public class TrackSwitchRenderer
     extends SmartBlockEntityRenderer<TrackSwitchBlockEntity, TrackSwitchRenderer.SwitchRenderState> {
@@ -69,6 +75,9 @@ public class TrackSwitchRenderer
         Level level = be.getLevel();
         if (level == null)
             return;
+
+        if (be.ponderData != null && level instanceof PonderLevel ponderLevel)
+            showPonderBranches(ponderLevel, be.getState(), be.ponderData);
 
         float targetAngle = state.automatic ? brassFlagAngle(be) : andesiteFlagAngle(be);
         be.lerpedAngle.updateChaseTarget(targetAngle);
@@ -119,6 +128,16 @@ public class TrackSwitchRenderer
         state.targetBezier = target.getTargetBezier();
         state.overlayModel = be.getOverlayModel();
         state.offsetOverlayToSide = CustomTrackOverlayRendering.overlayWillOverlap(target);
+    }
+
+    private static void showPonderBranches(PonderLevel level, SwitchState state, PonderData data) {
+        Vec3 offset = new Vec3(0, 0.4, 0);
+        for (Map.Entry<SwitchState, Vec3> branch : data.getBranches().entrySet()) {
+            level.scene.getOutliner()
+                .showLine(branch, data.basePos().add(offset), branch.getValue().add(offset))
+                .colored(branch.getKey() == state ? new Color(0, 203, 150) : new Color(255, 50, 150))
+                .lineWidth(1 / 16f);
+        }
     }
 
     private static float brassFlagAngle(TrackSwitchBlockEntity be) {
