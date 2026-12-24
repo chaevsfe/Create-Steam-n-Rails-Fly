@@ -15,13 +15,16 @@ import com.mojang.serialization.DynamicOps;
 import com.mojang.serialization.MapLike;
 import com.mojang.serialization.RecordBuilder;
 import com.railwayteam.railways.mixin_interfaces.IHandcarTrain;
+import com.railwayteam.railways.mixin_interfaces.IOccupiedCouplers;
 import com.railwayteam.railways.registry.CREdgePointTypes;
+import com.zurrtum.create.Create;
 import com.zurrtum.create.content.trains.entity.Train;
 import com.zurrtum.create.content.trains.graph.DimensionPalette;
 import com.zurrtum.create.content.trains.graph.EdgePointType;
 import com.zurrtum.create.content.trains.graph.TrackGraph;
 import com.zurrtum.create.content.trains.signal.SingleBlockEntityEdgePoint;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -65,6 +68,19 @@ public class TrackCoupler extends SingleBlockEntityEdgePoint {
 
 	public void blockEntityAdded(BlockEntity tile, boolean front) {
 		super.blockEntityAdded(tile, front);
+		notifyTrains(tile.getLevel());
+	}
+
+	private void notifyTrains(Level level) {
+		if (level == null || edgeLocation == null)
+			return;
+		TrackGraph graph = Create.RAILWAYS.sided(level).getGraph(edgeLocation.getFirst());
+		if (graph == null)
+			return;
+		Create.RAILWAYS.trains.values().forEach(train -> {
+			if (train.graph == graph && train instanceof IOccupiedCouplers occupiedCouplers)
+				occupiedCouplers.railways$rescanCouplersNextTick();
+		});
 	}
 
 	@Override
