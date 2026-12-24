@@ -167,8 +167,10 @@ public class MinecartJukebox extends MinecartBlock {
             return;
         }
 
-        if (sound != null && !sound.isStopped())
+        if (sound != null && !sound.isStopped() && Minecraft.getInstance().getSoundManager().isActive(sound)) {
             sound.requestStop();
+            return;
+        }
 
         JukeboxSong.fromStack(disc)
             .map(Holder::value)
