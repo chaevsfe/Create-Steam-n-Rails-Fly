@@ -31,6 +31,7 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -204,7 +205,17 @@ public abstract class PaintPitcherItem extends Item {
         return InteractionResult.CONSUME;
     }
     @Override
+    public void onUseTick(Level level, LivingEntity livingEntity, ItemStack stack, int ticksRemaining) {
+        if (getUseDuration(stack, livingEntity) - ticksRemaining > 9 && ticksRemaining % 4 == 0)
+            playDrinkSound(livingEntity);
+    }
+
+    private static void playDrinkSound(LivingEntity livingEntity) {
+        livingEntity.playSound(SoundEvents.GENERIC_DRINK.value(), 0.5F, Mth.randomBetween(livingEntity.getRandom(), 0.9F, 1.0F));
+    }
+    @Override
     public ItemStack finishUsingItem(ItemStack stack, Level level, LivingEntity livingEntity) {
+        playDrinkSound(livingEntity);
         if (livingEntity instanceof ServerPlayer serverPlayer)
             CriteriaTriggers.CONSUME_ITEM.trigger(serverPlayer, stack);
 
