@@ -909,7 +909,6 @@ tasks.processResources {
             }
 
             val compatFamily = matchingCompatFamilies.singleOrNull() ?: return@forEach
-            val modId = compatTrackLootTableModIds.getValue(compatFamily)
             @Suppress("UNCHECKED_CAST")
             val lootTable = JsonSlurper().parse(lootTableFile) as? MutableMap<String, Any?>
                 ?: throw GradleException("Loot-table root must be a JSON object: $lootTableFile")
@@ -918,8 +917,9 @@ tasks.processResources {
             }
 
             lootTable["fabric:load_conditions"] = linkedMapOf(
-                "condition" to "fabric:all_mods_loaded",
-                "values" to listOf(modId),
+                "condition" to "fabric:registry_contains",
+                "registry" to "minecraft:block",
+                "values" to listOf("railways:$lootTableId"),
             )
             lootTableFile.writeText(
                 JsonOutput.prettyPrint(JsonOutput.toJson(lootTable)) + "\n",
@@ -938,16 +938,16 @@ tasks.processResources {
 
         val malformedCompatConditions = railwayBlockLootTables.mapNotNull { lootTableFile ->
             val lootTableId = lootTableFile.nameWithoutExtension
-            val compatFamily = compatTrackLootTableModIds.keys.singleOrNull(lootTableId::startsWith)
-                ?: return@mapNotNull null
-            val expectedModId = compatTrackLootTableModIds.getValue(compatFamily)
+            if (compatTrackLootTableModIds.keys.none(lootTableId::startsWith))
+                return@mapNotNull null
             @Suppress("UNCHECKED_CAST")
             val lootTable = JsonSlurper().parse(lootTableFile) as? Map<String, Any?>
                 ?: return@mapNotNull lootTableFile.path
             @Suppress("UNCHECKED_CAST")
             val condition = lootTable["fabric:load_conditions"] as? Map<String, Any?>
-            if (condition?.get("condition") != "fabric:all_mods_loaded" ||
-                condition["values"] != listOf(expectedModId)
+            if (condition?.get("condition") != "fabric:registry_contains" ||
+                condition["registry"] != "minecraft:block" ||
+                condition["values"] != listOf("railways:$lootTableId")
             ) {
                 lootTableFile.path
             } else {
