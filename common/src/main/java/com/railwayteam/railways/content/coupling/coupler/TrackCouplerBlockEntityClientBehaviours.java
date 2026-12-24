@@ -19,11 +19,15 @@
 package com.railwayteam.railways.content.coupling.coupler;
 
 import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
+import com.zurrtum.create.client.foundation.blockEntity.ValueSettingsBoard;
+import com.zurrtum.create.client.foundation.blockEntity.ValueSettingsFormatter;
 import com.zurrtum.create.client.foundation.blockEntity.behaviour.scrollValue.ScrollValueBehaviour;
 import com.zurrtum.create.foundation.blockEntity.behaviour.scrollValue.ServerScrollValueBehaviour;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.phys.BlockHitResult;
 
 /**
  * ScrollValueBehaviour (client) requires a ValueBoxTransform for rendering/interaction, a
@@ -37,9 +41,18 @@ public class TrackCouplerBlockEntityClientBehaviours {
     public static BlockEntityBehaviour<?> createEdgeSpacingScroll(TrackCouplerBlockEntity be) {
         return new ScrollValueBehaviour<TrackCouplerBlockEntity, ServerScrollValueBehaviour>(
             Component.translatable("railways.coupler.edge_spacing"), be, new TrackCouplerBlockEntity.TrackCouplerValueBoxTransform(true)
-        ) {{
-            needsWrench = true;
-        }}
+        ) {
+            {
+                needsWrench = true;
+            }
+
+            @Override
+            public ValueSettingsBoard createBoard(Player player, BlockHitResult hitResult) {
+                ValueSettingsBoard board = super.createBoard(player, hitResult);
+                return new ValueSettingsBoard(board.title(), board.maxValue(), board.milestoneInterval(), board.rows(),
+                    new ValueSettingsFormatter(settings -> Component.literal(Math.max(3, settings.value()) + "m")));
+            }
+        }
             .withFormatter(i -> String.valueOf(Component.translatable("railways.coupler.edge_spacing.meters")))
             .withFormatter(i -> i + "m");
     }
