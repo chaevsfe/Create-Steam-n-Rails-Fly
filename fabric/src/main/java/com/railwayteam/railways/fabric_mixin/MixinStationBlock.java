@@ -22,12 +22,14 @@ import com.railwayteam.railways.content.conductor.whistle.ConductorWhistleItem;
 import com.zurrtum.create.AllItems;
 import com.zurrtum.create.Create;
 import com.zurrtum.create.content.kinetics.deployer.DeployerPlayer;
+import com.zurrtum.create.content.trains.bogey.AbstractBogeyBlock;
 import com.zurrtum.create.content.trains.entity.Train;
 import com.zurrtum.create.content.trains.station.GlobalStation;
 import com.zurrtum.create.content.trains.station.StationBlock;
 import com.zurrtum.create.content.trains.station.StationBlockEntity;
 import com.zurrtum.create.infrastructure.packet.s2c.TrainEditReturnPacket;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -90,7 +92,7 @@ public abstract class MixinStationBlock {
             if (!closed) {
                 station.assemblyLength = 0;
                 StationBlockEntity.assemblyAreas.get(level).remove(pos);
-            } else if (point.getPresentTrain() != null || station.bogeyCount == 0) {
+            } else if (point.getPresentTrain() != null || !railways$bogeyStands(station, level)) {
                 station.exitAssemblyMode();
             }
             return true;
@@ -107,6 +109,20 @@ public abstract class MixinStationBlock {
             station.enterAssemblyMode(deployer);
         }
         return true;
+    }
+
+    @Unique
+    private static boolean railways$bogeyStands(StationBlockEntity station, Level level) {
+        if (station.bogeyCount > 0)
+            return true;
+        Direction direction = station.getAssemblyDirection();
+        if (direction == null)
+            return false;
+        BlockPos track = station.edgePoint.getGlobalPosition().relative(direction);
+        BlockState above = level.getBlockState(track.above());
+        BlockState below = level.getBlockState(track.below());
+        return above.getBlock() instanceof AbstractBogeyBlock<?> standing && !standing.isUpsideDown(above)
+            || below.getBlock() instanceof AbstractBogeyBlock<?> hanging && hanging.isUpsideDown(below);
     }
 
     @Unique
