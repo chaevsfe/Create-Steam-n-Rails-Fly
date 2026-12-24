@@ -214,6 +214,10 @@ public class ConductorWhistleItem extends TrackTargetingBlockItem {
 		if (!(state.getBlock() instanceof StationBlock) && !(state.getBlock() instanceof ITrackBlock))
 			return InteractionResult.FAIL;
 
+		if (player instanceof DeployerPlayer && level.getBlockEntity(pos) instanceof StationBlockEntity stationBe
+			&& stationBe.getStation() != null && stationBe.getStation().getPresentTrain() != null)
+			return InteractionResult.FAIL;
+
 		level.playSound(null, pos, CRSounds.CONDUCTOR_WHISTLE.get(), SoundSource.BLOCKS, 0.3f, 1f);
 		if (level.isClientSide())
 			return InteractionResult.SUCCESS;
