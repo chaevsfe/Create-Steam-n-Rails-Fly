@@ -64,7 +64,7 @@ public abstract class MixinScheduleRuntime {
             tick(level);
         }
         if (train.navigation.destination != null && train.navigation.destinationBehindTrain == roll < 0) {
-            train.speed = roll;
+            ((IWaypointableNavigation) train.navigation).railways$roll(roll);
         }
     }
 
