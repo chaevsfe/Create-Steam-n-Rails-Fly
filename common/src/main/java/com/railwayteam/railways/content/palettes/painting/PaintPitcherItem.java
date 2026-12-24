@@ -94,10 +94,6 @@ public abstract class PaintPitcherItem extends Item {
         return Math.round((float)getLevels(stack) * 13.0F / (float)MAX_LEVELS);
     }
 
-    protected boolean railways$shouldCauseReequipAnimation(ItemStack oldStack, ItemStack newStack, boolean slotChanged) {
-        return slotChanged || newStack.getItem() != oldStack.getItem();
-    }
-
     public @Nullable PalettesColor getColor() {
         return color;
     }
