@@ -171,6 +171,22 @@ public class TrainUtils {
             train.occupiedSignalBlocks.keySet().retainAll(claimed);
     }
 
+    private static Set<UUID> blocksBetween(Train backTrain, Train frontTrain, double spacing) {
+        Set<UUID> blocks = new HashSet<>();
+        TravellingPoint nose = backTrain.carriages.getFirst().getLeadingPoint();
+        TravellingPoint tail = frontTrain.carriages.getLast().getTrailingPoint();
+        if (backTrain.graph == null || backTrain.graph != frontTrain.graph || nose.edge == null || tail.edge == null)
+            return blocks;
+        TravellingPoint scout = copy(nose);
+        double gap = Math.min(spacing, nose.getPosition(backTrain.graph).distanceTo(tail.getPosition(backTrain.graph)));
+        scout.travel(backTrain.graph, gap, scout.follow(tail), (distance, couple) -> {
+            if (couple.getFirst() instanceof SignalBoundary signal)
+                couple.getSecond().forEach(side -> blocks.add(signal.getGroup(side)));
+            return false;
+        });
+        return blocks;
+    }
+
     public static boolean tryToParkNearby(Train train, double maxDistance) {
         if (train.carriages.isEmpty() || train.graph == null)
             return false;
@@ -261,6 +277,10 @@ public class TrainUtils {
         if (!allCarriagesLoaded(frontTrain) || !allCarriagesLoaded(backTrain))
             return frontTrain;
 
+        Set<UUID> claimed = blocksBetween(backTrain, frontTrain, carriageSpacing);
+        claimed.addAll(frontTrain.occupiedSignalBlocks.keySet());
+        claimed.addAll(backTrain.occupiedSignalBlocks.keySet());
+
         frontTrain.carriages.addAll(backTrain.carriages);
         backTrain.carriages.clear();
 
@@ -290,8 +310,8 @@ public class TrainUtils {
         if (backTrain.getCurrentStation() != null)
             backTrain.getCurrentStation().cancelReservation(backTrain);
 
-        frontTrain.updateSignalBlocks = true;
-        frontTrain.collectInitiallyOccupiedSignalBlocks();
+        frontTrain.updateSignalBlocks |= backTrain.updateSignalBlocks;
+        recountSignalBlocks(frontTrain, claimed);
         Create.RAILWAYS.removeTrain(backTrain.id);
 
         PlayerSelection allPlayers = PlayerSelection.all();
