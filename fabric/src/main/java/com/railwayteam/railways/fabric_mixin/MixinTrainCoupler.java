@@ -47,6 +47,9 @@ public abstract class MixinTrainCoupler implements IOccupiedCouplers {
     @Unique
     private final Set<UUID> railways$occupiedCouplers = new HashSet<>();
 
+    @Unique
+    private boolean railways$rescanDue;
+
     @Override
     public Set<UUID> railways$getOccupiedCouplers() {
         return railways$occupiedCouplers;
@@ -62,6 +65,8 @@ public abstract class MixinTrainCoupler implements IOccupiedCouplers {
         )
     )
     private void railways$tickOccupiedCouplers(Level level, CallbackInfo ci) {
+        if (railways$rescanDue)
+            railways$rescanCouplers();
         if (graph == null || railways$occupiedCouplers.isEmpty())
             return;
 
@@ -112,7 +117,13 @@ public abstract class MixinTrainCoupler implements IOccupiedCouplers {
     }
 
     @Override
+    public void railways$rescanCouplersNextTick() {
+        railways$rescanDue = true;
+    }
+
+    @Override
     public void railways$rescanCouplers() {
+        railways$rescanDue = false;
         railways$occupiedCouplers.clear();
         TravellingPoint trailingPoint = carriages.getLast().getTrailingPoint();
         if (trailingPoint.edge == null)

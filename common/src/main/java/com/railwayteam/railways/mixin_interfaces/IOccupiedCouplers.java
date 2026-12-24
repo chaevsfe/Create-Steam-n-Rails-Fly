@@ -25,4 +25,6 @@ public interface IOccupiedCouplers {
     Set<UUID> railways$getOccupiedCouplers();
 
     void railways$rescanCouplers();
+
+    void railways$rescanCouplersNextTick();
 }
