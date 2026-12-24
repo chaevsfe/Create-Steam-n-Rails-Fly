@@ -120,6 +120,7 @@
     "MixinToolboxHandler",
     "MixinTrackBlock",
     "MixinTrackBlockEntity",
+    "MixinTrackBlockItem",
     "MixinTrackEdge",
     "MixinTrackEdgePointSecondary",
     "MixinTrackPlacement",
