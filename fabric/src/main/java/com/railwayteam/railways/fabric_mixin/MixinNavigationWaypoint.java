@@ -37,16 +37,18 @@ public abstract class MixinNavigationWaypoint implements IWaypointableNavigation
     @Unique
     private double railways$rollingSpeed;
 
+    @Unique
+    private int railways$rollTicks;
+
     @Override
     public void railways$rollFrom(double speed) {
         railways$rollingSpeed = speed;
+        railways$rollTicks = 2;
     }
 
     @Override
     public double railways$takeRoll() {
-        double speed = railways$rollingSpeed;
-        railways$rollingSpeed = 0;
-        return speed;
+        return railways$rollTicks > 0 && --railways$rollTicks == 0 ? railways$rollingSpeed : 0;
     }
 
     @Override
