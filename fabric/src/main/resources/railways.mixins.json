@@ -19,6 +19,7 @@
     "client.MixinCarriageContraptionVisual",
     "client.MixinCarriageParticleBehaviour",
     "client.MixinClientContraptionFlywheel",
+    "client.MixinContraptionHandlerClient",
     "client.MixinCurvedTrackInteraction",
     "client.MixinFlywheelRenderer",
     "client.MixinFlywheelVisual",
