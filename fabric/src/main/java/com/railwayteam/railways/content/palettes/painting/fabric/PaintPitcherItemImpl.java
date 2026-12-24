@@ -21,7 +21,10 @@ package com.railwayteam.railways.content.palettes.painting.fabric;
 import com.railwayteam.railways.content.palettes.PalettesColor;
 import com.railwayteam.railways.content.palettes.painting.PaintPitcherItem;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidStorage;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
 
 public class PaintPitcherItemImpl extends PaintPitcherItem {
@@ -33,5 +36,10 @@ public class PaintPitcherItemImpl extends PaintPitcherItem {
 
     public static PaintPitcherItem create(Item.Properties properties, @Nullable PalettesColor color) {
         return new PaintPitcherItemImpl(properties, color);
+    }
+
+    @Override
+    public boolean allowComponentsUpdateAnimation(Player player, InteractionHand hand, ItemStack oldStack, ItemStack newStack) {
+        return false;
     }
 }
