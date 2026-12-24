@@ -19,10 +19,19 @@
 package com.railwayteam.railways.content.coupling.coupler.fabric;
 
 import com.railwayteam.railways.content.coupling.coupler.TrackCouplerBlock;
+import com.zurrtum.create.foundation.block.RedStoneConnectBlock;
+import net.minecraft.core.Direction;
+import net.minecraft.world.level.block.state.BlockState;
+import org.jetbrains.annotations.Nullable;
 
-public class TrackCouplerBlockImpl extends TrackCouplerBlock {
+public class TrackCouplerBlockImpl extends TrackCouplerBlock implements RedStoneConnectBlock {
     protected TrackCouplerBlockImpl(Properties properties) {
         super(properties);
+    }
+
+    @Override
+    public boolean canConnectRedstone(BlockState state, @Nullable Direction side) {
+        return true;
     }
 
     public static TrackCouplerBlock create(Properties properties) {

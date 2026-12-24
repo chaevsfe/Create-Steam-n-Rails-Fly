@@ -20,12 +20,21 @@ package com.railwayteam.railways.content.switches.fabric;
 
 import com.mojang.serialization.MapCodec;
 import com.railwayteam.railways.content.switches.TrackSwitchBlock;
+import com.zurrtum.create.foundation.block.RedStoneConnectBlock;
+import net.minecraft.core.Direction;
+import net.minecraft.world.level.block.state.BlockState;
+import org.jetbrains.annotations.Nullable;
 
-public class TrackSwitchBlockImpl extends TrackSwitchBlock {
+public class TrackSwitchBlockImpl extends TrackSwitchBlock implements RedStoneConnectBlock {
     private static final MapCodec<TrackSwitchBlockImpl> CODEC = simpleCodec(properties -> new TrackSwitchBlockImpl(properties, false));
 
     protected TrackSwitchBlockImpl(Properties properties, boolean isAutomatic) {
         super(properties, isAutomatic);
+    }
+
+    @Override
+    public boolean canConnectRedstone(BlockState state, @Nullable Direction side) {
+        return true;
     }
 
     @Override
