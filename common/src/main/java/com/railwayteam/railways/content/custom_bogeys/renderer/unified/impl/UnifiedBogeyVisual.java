@@ -26,6 +26,8 @@ import com.zurrtum.create.client.content.trains.bogey.BogeyVisualizer;
 import com.zurrtum.create.client.flywheel.api.instance.Instance;
 import com.zurrtum.create.client.flywheel.api.visualization.VisualizationContext;
 import com.zurrtum.create.client.flywheel.lib.instance.TransformedInstance;
+import it.unimi.dsi.fastutil.longs.LongSet;
+import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.Nullable;
@@ -55,6 +57,9 @@ public class UnifiedBogeyVisual implements BogeyVisual, BogeyDisplayHolder {
         } else {
             customVisual = null;
         }
+    }
+    public LongSet createSections(BlockPos pos) {
+        return createSections(pos, -8, -1, -8, 8, 2, 8);
     }
     public void runWithDisplay(Consumer<BogeyDisplay> consumer) {
         consumer.accept(display);
