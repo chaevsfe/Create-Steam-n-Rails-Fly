@@ -18,15 +18,20 @@
 
 package com.railwayteam.railways.fabric_mixin;
 
+import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.railwayteam.railways.content.bogey_menu.handler.BogeyMenuHandlerServer;
 import com.railwayteam.railways.content.custom_tracks.CustomTrackBlock;
 import com.railwayteam.railways.content.custom_tracks.casing.CasingCollisionUtils;
 import com.railwayteam.railways.content.custom_tracks.monorail.MonorailTrackBlock;
+import com.railwayteam.railways.mixin_interfaces.IHasTrackCasing;
 import com.railwayteam.railways.registry.CRBogeyStyles;
 import com.railwayteam.railways.registry.CRShapes;
 import com.railwayteam.railways.registry.CRTrackMaterials;
 import com.zurrtum.create.AllBogeyStyles;
+import com.zurrtum.create.content.schematics.requirement.ItemRequirement;
+import com.zurrtum.create.content.schematics.requirement.ItemRequirement.ItemUseType;
 import com.zurrtum.create.content.trains.bogey.BogeyStyle;
+import com.zurrtum.create.content.trains.track.BezierConnection;
 import com.zurrtum.create.content.trains.track.TrackBlock;
 import com.zurrtum.create.content.trains.track.TrackBlockEntity;
 import com.zurrtum.create.content.trains.track.TrackShape;
@@ -39,15 +44,21 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+
+import java.util.ArrayList;
+import java.util.List;
 
 @Mixin(value = TrackBlock.class, remap = false)
 public class MixinTrackBlock {
@@ -93,5 +104,26 @@ public class MixinTrackBlock {
 		cir.setReturnValue(resolved.get().block().defaultBlockState()
             .setValue(BlockStateProperties.HORIZONTAL_AXIS,
                 state.getValue(TrackBlock.SHAPE) == TrackShape.XO ? Direction.Axis.X : Direction.Axis.Z));
+    }
+
+    @ModifyReturnValue(method = "getRequiredItems", at = @At("RETURN"))
+    private ItemRequirement railways$requireCasings(ItemRequirement original, BlockState state, BlockEntity be) {
+        if (!(be instanceof TrackBlockEntity track))
+            return original;
+
+        List<ItemStack> casings = new ArrayList<>();
+        railways$addCasing(casings, (IHasTrackCasing) track);
+        for (BezierConnection connection : track.getConnections().values()) {
+            if (connection.isPrimary())
+                railways$addCasing(casings, (IHasTrackCasing) connection);
+        }
+        return casings.isEmpty() ? original : original.union(new ItemRequirement(ItemUseType.CONSUME, casings));
+    }
+
+    @Unique
+    private static void railways$addCasing(List<ItemStack> casings, IHasTrackCasing holder) {
+        Block casing = holder.railways$getTrackCasing();
+        if (casing != null)
+            casings.add(new ItemStack(casing));
     }
 }
