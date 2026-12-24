@@ -17,6 +17,7 @@ import com.zurrtum.create.infrastructure.fluids.FluidStack;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
 
 /** A Create Fly fluid tank whose insertion rule is Railway's liquid-fuel rule. */
 public class FuelTankBlockEntity extends FluidTankBlockEntity {
@@ -27,6 +28,17 @@ public class FuelTankBlockEntity extends FluidTankBlockEntity {
     @Override
     protected FluidTank createInventory() {
         return new FuelTankInventory(getCapacityMultiplier());
+    }
+
+    @Override
+    public void updateBoilerState() {
+    }
+
+    @Override
+    protected void read(ValueInput view, boolean clientPacket) {
+        super.read(view, clientPacket);
+        boiler.clear();
+        boiler.attachedWhistles = 0;
     }
 
     public class FuelTankInventory
