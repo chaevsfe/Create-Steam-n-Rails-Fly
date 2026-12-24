@@ -87,6 +87,9 @@ public abstract class MixinStationBlock {
             boolean closed = station.isAssembling() || point.assembling && station.enterAssemblyMode(deployer);
             if (!closed && !station.tryEnterAssemblyMode())
                 return false;
+            Train reserved = point.getNearestTrain();
+            if (reserved != null && reserved.navigation.destination != point)
+                point.cancelReservation(reserved);
             station.assemble(deployer.getUUID());
             deployer.level().getChunkSource().broadcastChangedChunks(Profiler.get());
             if (!closed) {
