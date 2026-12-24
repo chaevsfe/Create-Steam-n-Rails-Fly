@@ -19,16 +19,29 @@
 package com.railwayteam.railways.fabric_mixin;
 
 import com.railwayteam.railways.content.conductor.whistle.ConductorWhistleItem;
+import com.zurrtum.create.AllItems;
+import com.zurrtum.create.content.kinetics.deployer.DeployerPlayer;
+import com.zurrtum.create.content.trains.entity.Train;
+import com.zurrtum.create.content.trains.station.GlobalStation;
 import com.zurrtum.create.content.trains.station.StationBlock;
+import com.zurrtum.create.content.trains.station.StationBlockEntity;
+import com.zurrtum.create.infrastructure.packet.s2c.TrainEditReturnPacket;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.StringUtil;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.NameTagItem;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
@@ -41,5 +54,72 @@ public abstract class MixinStationBlock {
                                               CallbackInfoReturnable<InteractionResult> cir) {
         if (stack.getItem() instanceof ConductorWhistleItem)
             cir.setReturnValue(InteractionResult.PASS);
+    }
+
+    @Inject(method = "useItemOn", at = @At("HEAD"), cancellable = true)
+    private void railways$useDeployerOnStation(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
+                                               InteractionHand hand, BlockHitResult hitResult,
+                                               CallbackInfoReturnable<InteractionResult> cir) {
+        if (!(player instanceof DeployerPlayer deployer)
+            || !(level.getBlockEntity(pos) instanceof StationBlockEntity station))
+            return;
+
+        if (stack.getItem() instanceof NameTagItem) {
+            railways$nameTrain(station, stack, level);
+            cir.setReturnValue(InteractionResult.CONSUME);
+        } else if (stack.is(AllItems.WRENCH) && !player.isShiftKeyDown()) {
+            cir.setReturnValue(railways$toggleTrain(station, deployer.cast(), level, pos)
+                ? InteractionResult.SUCCESS : InteractionResult.CONSUME);
+        }
+    }
+
+    @Unique
+    private static boolean railways$toggleTrain(StationBlockEntity station, ServerPlayer deployer, Level level,
+                                                BlockPos pos) {
+        GlobalStation point = station.getStation();
+        if (point == null)
+            return false;
+
+        if (point.getPresentTrain() == null) {
+            if (station.isAssembling())
+                station.exitAssemblyMode();
+            else if (!station.tryEnterAssemblyMode())
+                return false;
+            station.assemble(deployer.getUUID());
+            station.assemblyLength = 0;
+            StationBlockEntity.assemblyAreas.get(level).remove(pos);
+            return true;
+        }
+
+        if (!station.tryDisassembleTrain(deployer) || !station.tryEnterAssemblyMode())
+            return false;
+        BlockState current = level.getBlockState(pos);
+        if (current.getBlock() instanceof StationBlock && !current.getValue(StationBlock.ASSEMBLING)) {
+            level.setBlock(pos, current.setValue(StationBlock.ASSEMBLING, true), Block.UPDATE_ALL);
+            station.refreshBlockState();
+            station.refreshAssemblyInfo();
+        }
+        return true;
+    }
+
+    @Unique
+    private static void railways$nameTrain(StationBlockEntity station, ItemStack nameTag, Level level) {
+        GlobalStation point = station.getStation();
+        Train train = point == null ? null : point.getPresentTrain();
+        if (train == null)
+            return;
+
+        String trainName = train.name.getString();
+        if (!nameTag.has(DataComponents.CUSTOM_NAME)) {
+            nameTag.set(DataComponents.CUSTOM_NAME, Component.literal(trainName));
+            return;
+        }
+
+        String newName = StringUtil.truncateStringIfNecessary(nameTag.getHoverName().getString(), 256, false);
+        if (newName.isBlank() || newName.equals(trainName))
+            return;
+        train.name = Component.literal(newName);
+        level.getServer().getPlayerList().broadcastAll(
+            new TrainEditReturnPacket(train.id, newName, train.icon.id(), train.mapColorIndex));
     }
 }
