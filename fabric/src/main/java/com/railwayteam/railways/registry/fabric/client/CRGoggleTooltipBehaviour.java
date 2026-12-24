@@ -10,12 +10,14 @@
 
 package com.railwayteam.railways.registry.fabric.client;
 
+import com.railwayteam.railways.content.smokestack.block.be.SmokeStackBlockEntity;
 import com.zurrtum.create.client.api.goggles.IHaveGoggleInformation;
 import com.zurrtum.create.client.foundation.blockEntity.behaviour.tooltip.TooltipBehaviour;
 import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import org.jetbrains.annotations.Nullable;
 
@@ -44,5 +46,12 @@ public class CRGoggleTooltipBehaviour extends TooltipBehaviour<SmartBlockEntity>
             return false;
         int before = tooltip.size();
         return goggles.addToGoggleTooltip(tooltip, isPlayerSneaking) && tooltip.size() > before;
+    }
+
+    @Override
+    public ItemStack getIcon(boolean isPlayerSneaking) {
+        if (source instanceof SmokeStackBlockEntity smokeStack)
+            return smokeStack.getIcon(isPlayerSneaking);
+        return IHaveGoggleInformation.super.getIcon(isPlayerSneaking);
     }
 }
