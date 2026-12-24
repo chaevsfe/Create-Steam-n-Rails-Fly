@@ -160,12 +160,8 @@ public class ConductorWhistleItem extends TrackTargetingBlockItem {
 		if (target instanceof ConductorEntity conductor && conductor.getVehicle() instanceof CarriageContraptionEntity cce) {
 			Train train = cce.getCarriage().train;
 			if (train.owner == player.getUUID() || !CRConfigs.server().conductors.whistleRequiresOwning.get()) {
-				CompoundTag stackTag = getStackData(stack);
-				putUuid(stackTag, "SelectedTrain", train.id);
-				putUuid(stackTag, "SelectedConductor", conductor.getUUID());
-				stackTag.putByte("SelectedColor", conductor.getEntityData().get(ConductorEntity.COLOR));
+				bind(stack, train, conductor);
 				player.sendOverlayMessage(Component.translatable("railways.whistle.set"));
-				setStackData(stack, stackTag);
 				player.setItemInHand(hand, stack);
 				AllSoundEvents.PECULIAR_BELL_USE.play(player.level(), null, conductor.getX(), conductor.getY(),
 					conductor.getZ(), .5f, 1.1f);
@@ -187,6 +183,16 @@ public class ConductorWhistleItem extends TrackTargetingBlockItem {
 		Level level = context.getLevel();
 		BlockState state = level.getBlockState(pos);
 		Player player = context.getPlayer();
+		if (player instanceof DeployerPlayer && level.getBlockEntity(pos) instanceof StationBlockEntity stationBe
+			&& stationBe.getStation() != null && stationBe.getStation().getPresentTrain() != null) {
+			CompoundTag before = getStackData(stack);
+			if (!bindToFirstConductor(stack, stationBe.getStation().getPresentTrain()))
+				return InteractionResult.FAIL;
+			if (!before.equals(getStackData(stack)))
+				level.blockEntityChanged(BlockPos.containing(Vec3.atCenterOf(pos).subtract(player.getLookAngle().scale(2))));
+			return InteractionResult.SUCCESS;
+		}
+
 		CompoundTag stackTag = getStackData(stack);
 		Optional<UUID> selectedTrain = getUuid(stackTag, "SelectedTrain");
 		if (selectedTrain.isEmpty())
@@ -210,10 +216,6 @@ public class ConductorWhistleItem extends TrackTargetingBlockItem {
 		}
 
 		if (!(state.getBlock() instanceof StationBlock) && !(state.getBlock() instanceof ITrackBlock))
-			return InteractionResult.FAIL;
-
-		if (player instanceof DeployerPlayer && level.getBlockEntity(pos) instanceof StationBlockEntity stationBe
-			&& stationBe.getStation() != null && stationBe.getStation().getPresentTrain() != null)
 			return InteractionResult.FAIL;
 
 		level.playSound(null, pos, CRSounds.CONDUCTOR_WHISTLE.get(), SoundSource.BLOCKS, 0.3f, 1f);
@@ -392,6 +394,30 @@ public class ConductorWhistleItem extends TrackTargetingBlockItem {
 				}
 			}
 		}
+	}
+
+	private static boolean bindToFirstConductor(ItemStack stack, Train train) {
+		boolean[] bound = {false};
+		for (Carriage carriage : train.carriages) {
+			carriage.forEachPresentEntity(cce -> {
+				for (Entity passenger : cce.getIndirectPassengers()) {
+					if (!bound[0] && passenger instanceof ConductorEntity conductor) {
+						bind(stack, train, conductor);
+						bound[0] = true;
+					}
+				}
+			});
+		}
+		return bound[0];
+	}
+
+	private static void bind(ItemStack stack, Train train, ConductorEntity conductor) {
+		CompoundTag stackTag = getStackData(stack);
+		putUuid(stackTag, "SelectedTrain", train.id);
+		putUuid(stackTag, "SelectedConductor", conductor.getUUID());
+		stackTag.putByte("SelectedColor", conductor.getEntityData().get(ConductorEntity.COLOR));
+		if (!stackTag.equals(getStackData(stack)))
+			setStackData(stack, stackTag);
 	}
 
 	private static CompoundTag getStackData(ItemStack stack) {
