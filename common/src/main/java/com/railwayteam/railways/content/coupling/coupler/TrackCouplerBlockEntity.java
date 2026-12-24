@@ -201,8 +201,13 @@ public class TrackCouplerBlockEntity extends SmartBlockEntity implements Transfo
     }
 
     private void refreshOccupiedCouplers() {
+        if (!edgePoint.hasValidTrack()) {
+            debugCoupler("refresh skipped: primary track missing");
+            return;
+        }
+
         TrackGraphLocation loc1 = edgePoint.determineGraphLocation();
-        TrackGraphLocation loc2 = secondEdgePoint.determineGraphLocation();
+        TrackGraphLocation loc2 = secondEdgePoint.hasValidTrack() ? secondEdgePoint.determineGraphLocation() : null;
         if (loc1 == null || loc1.graph == null) {
             debugCoupler("refresh skipped: primary graph location missing");
             return;
