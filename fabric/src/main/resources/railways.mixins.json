@@ -18,6 +18,7 @@
     "client.MixinCarriageAudioBehaviour",
     "client.MixinCarriageContraptionVisual",
     "client.MixinCarriageParticleBehaviour",
+    "client.MixinClientContraptionFlywheel",
     "client.MixinCurvedTrackInteraction",
     "client.MixinFlywheelRenderer",
     "client.MixinFlywheelVisual",
