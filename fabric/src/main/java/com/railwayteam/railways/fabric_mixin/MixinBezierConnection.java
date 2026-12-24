@@ -44,6 +44,7 @@ import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(value = BezierConnection.class, remap = false)
 public abstract class MixinBezierConnection implements IHasTrackCasing {
@@ -72,6 +73,19 @@ public abstract class MixinBezierConnection implements IHasTrackCasing {
 
     public void railways$setAlternate(boolean alternate) {
         this.railways$isShiftedDown = alternate;
+    }
+
+    @Inject(
+        method = {
+            "secondary()Lcom/zurrtum/create/content/trains/track/BezierConnection;",
+            "clone()Lcom/zurrtum/create/content/trains/track/BezierConnection;"
+        },
+        at = @At("RETURN")
+    )
+    private void railways$copyCasing(CallbackInfoReturnable<BezierConnection> cir) {
+        IHasTrackCasing copy = (IHasTrackCasing) cir.getReturnValue();
+        copy.railways$setTrackCasing(railways$trackCasing);
+        copy.railways$setAlternate(railways$isShiftedDown);
     }
 
     @Inject(method = "write(Lnet/minecraft/world/level/storage/ValueOutput;Lnet/minecraft/core/BlockPos;)V", at = @At("RETURN"), remap = false)
