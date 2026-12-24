@@ -19,11 +19,21 @@
 package com.railwayteam.railways.content.switches.fabric;
 
 import com.railwayteam.railways.content.switches.TrackSwitchBlock;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.block.state.BlockState;
+import org.jetbrains.annotations.Nullable;
 
 public class TrackSwitchBlockImpl extends TrackSwitchBlock {
 
     protected TrackSwitchBlockImpl(Properties properties, boolean isAutomatic) {
         super(properties, isAutomatic);
+    }
+
+    @Override
+    protected boolean shouldRedstoneWireConnectTo(BlockState state, BlockGetter level, BlockPos pos, @Nullable Direction side) {
+        return true;
     }
 
 

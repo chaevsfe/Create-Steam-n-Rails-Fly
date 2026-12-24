@@ -19,10 +19,20 @@
 package com.railwayteam.railways.content.coupling.coupler.fabric;
 
 import com.railwayteam.railways.content.coupling.coupler.TrackCouplerBlock;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.block.state.BlockState;
+import org.jetbrains.annotations.Nullable;
 
 public class TrackCouplerBlockImpl extends TrackCouplerBlock {
     protected TrackCouplerBlockImpl(Properties properties) {
         super(properties);
+    }
+
+    @Override
+    protected boolean shouldRedstoneWireConnectTo(BlockState state, BlockGetter level, BlockPos pos, @Nullable Direction side) {
+        return true;
     }
 
     public static TrackCouplerBlock create(Properties properties) {
