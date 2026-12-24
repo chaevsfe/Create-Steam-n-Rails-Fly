@@ -37,6 +37,7 @@
     "client.MixinSpriteContentsAnimationState",
     "client.MixinStandardTrackBlockRenderer",
     "client.MixinStationScreenLimit",
+    "client.MixinSuperGlueSelectionHandler",
     "client.MixinTextureAtlas",
     "client.MixinToolboxHandlerClient",
     "client.MixinToolboxScreen",
