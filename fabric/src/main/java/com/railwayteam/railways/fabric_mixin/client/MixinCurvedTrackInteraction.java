@@ -76,8 +76,6 @@ public abstract class MixinCurvedTrackInteraction {
         BlockPos curveTarget = location.curveTarget();
         Map<BlockPos, BezierConnection> connections = track.getConnections();
         BezierConnection connection = connections == null ? null : connections.get(curveTarget);
-        if (connection != null && CRTrackMaterials.getType(connection.getMaterial()) == CRTrackMaterials.CRTrackType.MONORAIL)
-            return;
 
         ItemStack held = player.getMainHandItem();
         Item heldItem = held.getItem();
@@ -94,6 +92,9 @@ public abstract class MixinCurvedTrackInteraction {
             cir.setReturnValue(true);
             return;
         }
+
+        if (connection != null && CRTrackMaterials.getType(connection.getMaterial()) == CRTrackMaterials.CRTrackType.MONORAIL)
+            return;
 
         if (!held.isEmpty()) {
             if (!(heldItem instanceof BlockItem block))
