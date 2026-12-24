@@ -20,6 +20,7 @@ package com.railwayteam.railways.fabric_mixin;
 
 import com.railwayteam.railways.content.conductor.whistle.ConductorWhistleItem;
 import com.zurrtum.create.AllItems;
+import com.zurrtum.create.Create;
 import com.zurrtum.create.content.kinetics.deployer.DeployerPlayer;
 import com.zurrtum.create.content.trains.entity.Train;
 import com.zurrtum.create.content.trains.station.GlobalStation;
@@ -38,7 +39,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.NameTagItem;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import org.spongepowered.asm.mixin.Mixin;
@@ -82,24 +82,29 @@ public abstract class MixinStationBlock {
             return false;
 
         if (point.getPresentTrain() == null) {
-            if (station.isAssembling())
-                station.exitAssemblyMode();
-            else if (!station.tryEnterAssemblyMode())
+            boolean closed = station.isAssembling() || point.assembling && station.enterAssemblyMode(deployer);
+            if (!closed && !station.tryEnterAssemblyMode())
                 return false;
             station.assemble(deployer.getUUID());
             deployer.level().getChunkSource().broadcastChangedChunks(Profiler.get());
-            station.assemblyLength = 0;
-            StationBlockEntity.assemblyAreas.get(level).remove(pos);
+            if (!closed) {
+                station.assemblyLength = 0;
+                StationBlockEntity.assemblyAreas.get(level).remove(pos);
+            } else if (point.getPresentTrain() != null || station.bogeyCount == 0) {
+                station.exitAssemblyMode();
+            }
             return true;
         }
 
         if (!station.tryDisassembleTrain(deployer) || !station.tryEnterAssemblyMode())
             return false;
-        BlockState current = level.getBlockState(pos);
-        if (current.getBlock() instanceof StationBlock && !current.getValue(StationBlock.ASSEMBLING)) {
-            level.setBlock(pos, current.setValue(StationBlock.ASSEMBLING, true), Block.UPDATE_ALL);
-            station.refreshBlockState();
-            station.refreshAssemblyInfo();
+        if (level.getBlockState(pos).getBlock() instanceof StationBlock) {
+            for (Train train : Create.RAILWAYS.trains.values())
+                if (train.navigation.destination == point
+                    && (train.runtime.paused || train.runtime.getSchedule() == null))
+                    train.navigation.cancelNavigation();
+            station.exitAssemblyMode();
+            station.enterAssemblyMode(deployer);
         }
         return true;
     }
