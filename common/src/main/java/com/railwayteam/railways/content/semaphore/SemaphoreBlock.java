@@ -26,7 +26,6 @@ import com.railwayteam.railways.registry.CRTags;
 import com.zurrtum.create.content.equipment.wrench.IWrenchable;
 import com.zurrtum.create.content.kinetics.base.KineticBlockEntity;
 import com.zurrtum.create.foundation.block.IBE;
-import com.zurrtum.create.client.catnip.ghostblock.GhostBlocks;
 import com.zurrtum.create.catnip.placement.IPlacementHelper;
 import com.zurrtum.create.catnip.placement.PlacementHelpers;
 import com.zurrtum.create.catnip.placement.PlacementOffset;
@@ -226,13 +225,13 @@ public class SemaphoreBlock extends HorizontalDirectionalBlock implements IBE<Se
 
             return PlacementOffset.fail();
         }
-        public void displayGhost(PlacementOffset offset) {
-            if (!offset.hasGhostState())
-                return;
-
-            GhostBlocks.getInstance().showGhostState(this, offset.getTransform().apply(offset.getGhostState().setValue(FULL,true)))
-                    .at(offset.getBlockPos())
-                    .breathingAlpha();
+        @Override
+        public PlacementOffset getOffset(Player player, Level world, BlockState state, BlockPos pos,
+                                         BlockHitResult ray, ItemStack heldItem) {
+            PlacementOffset offset = IPlacementHelper.super.getOffset(player, world, state, pos, ray, heldItem);
+            if (offset.hasGhostState() && CRBlocks.SEMAPHORE.has(offset.getGhostState()))
+                offset.withGhostState(offset.getGhostState().setValue(FULL, true));
+            return offset;
         }
     }
 
