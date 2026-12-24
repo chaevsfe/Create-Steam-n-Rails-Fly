@@ -34,7 +34,7 @@ import com.zurrtum.create.AllSchedules;
 import com.zurrtum.create.AllSoundEvents;
 import com.zurrtum.create.Create;
 import com.zurrtum.create.client.foundation.utility.CreateLang;
-import com.zurrtum.create.content.kinetics.deployer.DeployerFakePlayer;
+import com.zurrtum.create.content.kinetics.deployer.DeployerPlayer;
 import com.zurrtum.create.content.trains.GlobalRailwayManager;
 import com.zurrtum.create.content.trains.entity.Carriage;
 import com.zurrtum.create.content.trains.entity.CarriageContraptionEntity;
@@ -198,7 +198,7 @@ public class ConductorWhistleItem extends TrackTargetingBlockItem {
 		if (player == null || train == null)
 			return InteractionResult.FAIL;
 
-		if (player instanceof DeployerFakePlayer && state.getBlock() instanceof AirBlock && train.runtime.isAutoSchedule)
+		if (player instanceof DeployerPlayer && state.getBlock() instanceof AirBlock && train.runtime.isAutoSchedule)
 			train.runtime.discardSchedule();
 
 		if (player.isSteppingCarefully() && !getStackData(stack).isEmpty()) {
