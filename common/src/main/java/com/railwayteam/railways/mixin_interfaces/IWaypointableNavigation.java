@@ -24,4 +24,6 @@ public interface IWaypointableNavigation {
     void railways$rollFrom(double speed);
 
     double railways$takeRoll();
+
+    void railways$roll(double speed);
 }

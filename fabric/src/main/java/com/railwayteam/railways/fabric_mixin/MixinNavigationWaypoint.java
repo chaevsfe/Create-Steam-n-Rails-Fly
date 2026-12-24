@@ -24,7 +24,9 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.Slice;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import java.util.UUID;
 
@@ -40,6 +42,9 @@ public abstract class MixinNavigationWaypoint implements IWaypointableNavigation
     @Unique
     private int railways$rollTicks;
 
+    @Unique
+    private boolean railways$rolling;
+
     @Override
     public void railways$rollFrom(double speed) {
         railways$rollingSpeed = speed;
@@ -49,6 +54,20 @@ public abstract class MixinNavigationWaypoint implements IWaypointableNavigation
     @Override
     public double railways$takeRoll() {
         return railways$rollTicks > 0 && --railways$rollTicks == 0 ? railways$rollingSpeed : 0;
+    }
+
+    @Override
+    public void railways$roll(double speed) {
+        train.speed = speed;
+        railways$rolling = true;
+    }
+
+    @Inject(method = "tick", at = @At("RETURN"))
+    private void railways$standUntilGreen(CallbackInfo ci) {
+        if (railways$rolling && train.getCurrentStation() != null) {
+            train.speed = 0;
+        }
+        railways$rolling = false;
     }
 
     @Override
