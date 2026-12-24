@@ -52,7 +52,9 @@ import org.apache.commons.lang3.mutable.MutableObject;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 public class TrainUtils {
@@ -131,8 +133,7 @@ public class TrainUtils {
             });
         }
 
-        train.updateSignalBlocks = true;
-        train.collectInitiallyOccupiedSignalBlocks();
+        recountSignalBlocks(train, new HashSet<>(train.occupiedSignalBlocks.keySet()));
         newTrain.collectInitiallyOccupiedSignalBlocks();
 
         Create.RAILWAYS.addTrain(newTrain);
@@ -154,6 +155,12 @@ public class TrainUtils {
         newTrain.collectInitiallyOccupiedSignalBlocks();
 
         return newTrain;
+    }
+
+    private static void recountSignalBlocks(Train train, Set<UUID> claimed) {
+        train.collectInitiallyOccupiedSignalBlocks();
+        if (!train.updateSignalBlocks)
+            train.occupiedSignalBlocks.keySet().retainAll(claimed);
     }
 
     public static boolean tryToParkNearby(Train train, double maxDistance) {
