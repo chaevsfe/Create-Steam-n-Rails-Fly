@@ -18,10 +18,14 @@
 
 package com.railwayteam.railways.fabric_mixin.client;
 
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.railwayteam.railways.content.switches.TrainHUDSwitchExtension;
+import com.railwayteam.railways.mixin_interfaces.ITrueMaxSpeedTrain;
 import com.zurrtum.create.client.content.contraptions.actors.trainControls.ControlsHandler;
 import com.zurrtum.create.client.content.trains.TrainHUD;
 import com.zurrtum.create.content.trains.entity.CarriageContraptionEntity;
+import com.zurrtum.create.content.trains.entity.Train;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -44,6 +48,20 @@ public class MixinTrainHUD {
         if (!railways$isDriving())
             TrainHUDSwitchExtension.clearSwitchState();
         TrainHUDSwitchExtension.tickAnimation();
+    }
+
+    @WrapOperation(
+        method = "tick",
+        at = @At(value = "INVOKE", target = "Lcom/zurrtum/create/content/trains/entity/Train;maxSpeed()F")
+    )
+    private static float railways$unlimitMaxSpeed(Train train, Operation<Float> original) {
+        ITrueMaxSpeedTrain trueMaxSpeed = (ITrueMaxSpeedTrain) train;
+        trueMaxSpeed.railways$setLimitBypass(true);
+        try {
+            return original.call(train);
+        } finally {
+            trueMaxSpeed.railways$setLimitBypass(false);
+        }
     }
 
     @Inject(method = "renderOverlay", at = @At("HEAD"))
