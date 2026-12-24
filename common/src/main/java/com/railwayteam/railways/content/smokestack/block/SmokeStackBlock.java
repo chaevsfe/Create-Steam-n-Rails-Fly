@@ -110,21 +110,21 @@ public class SmokeStackBlock extends AbstractSmokeStackBlock<SmokeStackBlockEnti
             if (!pPlayer.isCreative()) {
                 itemStack.shrink(1);
             }
-            return pLevel.isClientSide() ? InteractionResult.CONSUME : InteractionResult.SUCCESS;
+            return InteractionResult.SUCCESS;
         }
         if (itemStack.is(ItemTags.SOUL_FIRE_BASE_BLOCKS)) {
             withBlockEntityDo(pLevel, pPos, te -> te.setSoul(true));
             if (!pPlayer.isCreative()) {
                 itemStack.shrink(1);
             }
-            return pLevel.isClientSide() ? InteractionResult.CONSUME : InteractionResult.SUCCESS;
+            return InteractionResult.SUCCESS;
         }
         if (pPlayer.isShiftKeyDown()) {
             withBlockEntityDo(pLevel, pPos, te -> {
                 te.setSoul(false);
                 te.setColor(null);
             });
-            return pLevel.isClientSide() ? InteractionResult.CONSUME : InteractionResult.SUCCESS;
+            return InteractionResult.SUCCESS;
         }
         return super.useItemOn(itemStack, pState, pLevel, pPos, pPlayer, pHand, pHit);
     }
