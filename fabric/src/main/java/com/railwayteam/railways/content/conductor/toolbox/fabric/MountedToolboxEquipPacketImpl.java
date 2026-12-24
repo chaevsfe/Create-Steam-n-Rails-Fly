@@ -20,6 +20,7 @@ package com.railwayteam.railways.content.conductor.toolbox.fabric;
 
 import com.zurrtum.create.content.equipment.toolbox.ToolboxInventory;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 
 public class MountedToolboxEquipPacketImpl {
@@ -30,7 +31,10 @@ public class MountedToolboxEquipPacketImpl {
             if (inserted > 0)
                 remaining.shrink(inserted);
         }
+        Inventory inventory = player.getInventory();
+        if (!remaining.isEmpty())
+            remaining.shrink(inventory.insert(remaining, remaining.getCount(), Inventory.getSelectionSize(), Inventory.INVENTORY_SIZE));
         if (remaining.getCount() != held.getCount())
-            player.getInventory().setItem(hotbarSlot, remaining);
+            inventory.setItem(hotbarSlot, remaining);
     }
 }
