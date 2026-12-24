@@ -59,7 +59,7 @@ import java.util.UUID;
 
 public class TrainUtils {
     private static final int FIRST = 0, MIDDLE = 1, LAST = 2, BOTH = 3;
-    private static final double SIGNAL_REACH = 0.1, SIGNAL_ROOM = 0.02;
+    private static final double SIGNAL_REACH = 0.1, SIGNAL_ROOM = 0.02, PARKING_ROOM = 1;
 
     public static Train splitTrain(Train train, int numberOffEnd) {
         if (((IHandcarTrain) train).railways$isHandcar())
@@ -148,7 +148,11 @@ public class TrainUtils {
         if (train.carriages.isEmpty())
             Create.RAILWAYS.removeTrain(train.id);
 
-        boolean atSignal = !tryToParkNearby(newTrain, 0.75) && standBeforeSignal(newTrain);
+        double rollOut = train.speed < 0 ? train.speed * train.speed / (2 * train.acceleration()) : 0;
+        boolean parked = rollOut < PARKING_ROOM && tryToParkNearby(newTrain, 0.75);
+        if (!parked && train.speed < 0)
+            newTrain.speed = train.speed;
+        boolean atSignal = !parked && standBeforeSignal(newTrain);
         if (train.runtime.getSchedule() != null && !hasConductor(train) && hasConductor(newTrain)
             && (!newTrain.hasForwardConductor() || atSignal))
             moveSchedule(train, newTrain);
