@@ -68,6 +68,7 @@ import org.jetbrains.annotations.NotNull;
 import javax.annotation.Nullable;
 import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -103,8 +104,8 @@ public class TrackCouplerBlockEntity extends SmartBlockEntity implements Transfo
         output.putInt("AnalogOutput", lastAnalogOutput);
         output.putInt("EdgeSpacing", edgeSpacing);
         output.putInt("LastEdgeSpacing", lastEdgeSpacing);
-        //if (clientPacket && clientInfo != null)
-        //    output.store("ClientInfo", CompoundTag.CODEC, clientInfo.write());
+        if (clientPacket && clientInfo != null)
+            output.store("ClientInfo", CompoundTag.CODEC, clientInfo.write());
     }
 
     @Override
@@ -116,8 +117,8 @@ public class TrackCouplerBlockEntity extends SmartBlockEntity implements Transfo
         edgeSpacing = input.getIntOr("EdgeSpacing", edgeSpacing);
         lastEdgeSpacing = input.getIntOr("LastEdgeSpacing", lastEdgeSpacing);
         edgeSpacingScroll.setValue(edgeSpacing);
-        //if (clientPacket)
-        //    input.read("ClientInfo", CompoundTag.CODEC).ifPresent(tag -> clientInfo = new ClientInfo(tag));
+        if (clientPacket)
+            input.read("ClientInfo", CompoundTag.CODEC).ifPresent(tag -> clientInfo = new ClientInfo(tag));
         invalidateRenderBoundingBox();
     }
     public void addBehaviours(List<BlockEntityBehaviour<?>> behaviours) {
@@ -322,9 +323,11 @@ public class TrackCouplerBlockEntity extends SmartBlockEntity implements Transfo
             clearError2();
             updateOK();
         }
-        clientInfo = new ClientInfo(this);
+        ClientInfo newClientInfo = new ClientInfo(this);
+        boolean clientInfoChanged = !newClientInfo.matches(clientInfo);
+        clientInfo = newClientInfo;
         clearErrors();
-        if (level instanceof ServerLevel serverLevel) {
+        if (clientInfoChanged && level instanceof ServerLevel serverLevel) {
             CRPackets.PACKETS.sendTo(PlayerSelection.tracking(serverLevel, getBlockPos()), new TrackCouplerClientInfoPacket(this));
         }
     }
@@ -693,6 +696,12 @@ public class TrackCouplerBlockEntity extends SmartBlockEntity implements Transfo
             tag.storeNullable("error", ComponentSerialization.CODEC, error);
             tag.storeNullable("error2", ComponentSerialization.CODEC, error2);
             return tag;
+        }
+
+        public boolean matches(@Nullable ClientInfo other) {
+            return other != null && mode == other.mode && trainName1.equals(other.trainName1) &&
+                trainName2.equals(other.trainName2) && edgePointsOk == other.edgePointsOk &&
+                Objects.equals(error, other.error) && Objects.equals(error2, other.error2);
         }
     }
 
