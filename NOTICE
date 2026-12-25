@@ -21,7 +21,7 @@ Nature of the modifications:
   - block and item registration moved into Create Fly's create_plugin
     early-registration entrypoint
   - block entity serialization migrated to the ValueInput/ValueOutput API
-  - block entity rendering migrated to the Minecraft 26.2 render-state model
+  - block entity rendering migrated to the Minecraft 26.3 render-state model
   - data pack directories renamed to their 1.21.2+ singular forms
   - recipes updated for renamed conventional tags and removed Create items
   - Architectury abstraction replaced with a direct Fabric implementation
