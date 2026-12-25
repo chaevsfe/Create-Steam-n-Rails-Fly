@@ -24,6 +24,7 @@ import com.railwayteam.railways.content.switches.TrackSwitchBlock.SwitchState;
 import com.railwayteam.railways.multiloader.Env;
 import com.railwayteam.railways.registry.CRBlockPartials;
 import com.railwayteam.railways.registry.CREdgePointTypes;
+import com.railwayteam.railways.util.TrackOverlayOffset;
 import com.zurrtum.create.Create;
 import com.zurrtum.create.api.contraption.transformable.TransformableBlockEntity;
 import com.zurrtum.create.content.contraptions.StructureTransform;
@@ -73,6 +74,7 @@ public class TrackSwitchBlockEntity extends SmartBlockEntity implements Transfor
     private boolean autoModeUnset;
 
     int exitCount = 0; // client only
+    final TrackOverlayOffset overlayOffset = new TrackOverlayOffset();
 
     private @Nullable TrackGraphLocation graphLocation;
     private @Nullable TrackEdge graphEdge;

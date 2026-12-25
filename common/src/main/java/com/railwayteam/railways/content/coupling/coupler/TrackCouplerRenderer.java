@@ -21,6 +21,7 @@ package com.railwayteam.railways.content.coupling.coupler;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.railwayteam.railways.registry.CRBlockPartials;
 import com.railwayteam.railways.util.CustomTrackOverlayRendering;
+import com.railwayteam.railways.util.TrackOverlayOffset;
 import com.zurrtum.create.client.foundation.blockEntity.renderer.SmartBlockEntityRenderer;
 import com.zurrtum.create.content.trains.track.ITrackBlock;
 import com.zurrtum.create.content.trains.track.TrackTargetingBehaviour;
@@ -75,12 +76,12 @@ public class TrackCouplerRenderer extends SmartBlockEntityRenderer<TrackCouplerB
         if (model == null)
             return;
 
-        addEdgePointState(te, state.first, te.edgePoint, model);
-        addEdgePointState(te, state.second, te.secondEdgePoint, model);
+        addEdgePointState(te, state.first, te.edgePoint, te.overlayOffset, model);
+        addEdgePointState(te, state.second, te.secondEdgePoint, te.secondOverlayOffset, model);
     }
 
     private static void addEdgePointState(TrackCouplerBlockEntity te, EdgePointRenderState state,
-                                          TrackTargetingBehaviour<TrackCoupler> target, PartialModel model) {
+                                          TrackTargetingBehaviour<TrackCoupler> target, TrackOverlayOffset offset, PartialModel model) {
         if (target == null)
             return;
 
@@ -102,7 +103,7 @@ public class TrackCouplerRenderer extends SmartBlockEntityRenderer<TrackCouplerB
         state.targetDirection = target.getTargetDirection();
         state.targetBezier = target.getTargetBezier();
         state.overlayModel = model;
-        state.offsetOverlayToSide = CustomTrackOverlayRendering.overlayWillOverlap(target);
+        state.offsetOverlayToSide = offset.get(target);
     }
 
     @Override

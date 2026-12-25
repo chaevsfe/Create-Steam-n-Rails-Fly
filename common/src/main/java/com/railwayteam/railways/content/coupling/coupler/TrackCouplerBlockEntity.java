@@ -28,6 +28,7 @@ import com.railwayteam.railways.registry.CREdgePointTypes;
 import com.railwayteam.railways.registry.CRPackets;
 import com.railwayteam.railways.multiloader.Env;
 import com.zurrtum.create.foundation.blockEntity.behaviour.scrollValue.ServerScrollValueBehaviour;
+import com.railwayteam.railways.util.TrackOverlayOffset;
 import com.railwayteam.railways.util.packet.TrackCouplerClientInfoPacket;
 import com.zurrtum.create.Create;
 import com.zurrtum.create.api.contraption.transformable.TransformableBlockEntity;
@@ -91,6 +92,9 @@ public class TrackCouplerBlockEntity extends SmartBlockEntity implements Transfo
     protected ServerScrollValueBehaviour edgeSpacingScroll;
 
     protected int cachedEffectiveEdgeSpacing = 5;
+
+    final TrackOverlayOffset overlayOffset = new TrackOverlayOffset();
+    final TrackOverlayOffset secondOverlayOffset = new TrackOverlayOffset();
 
     public TrackCouplerBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state);

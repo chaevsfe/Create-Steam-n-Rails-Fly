@@ -127,7 +127,7 @@ public class TrackSwitchRenderer
         state.targetDirection = target.getTargetDirection();
         state.targetBezier = target.getTargetBezier();
         state.overlayModel = be.getOverlayModel();
-        state.offsetOverlayToSide = CustomTrackOverlayRendering.overlayWillOverlap(target);
+        state.offsetOverlayToSide = be.overlayOffset.get(target);
     }
 
     private static void showPonderBranches(PonderLevel level, SwitchState state, PonderData data) {
