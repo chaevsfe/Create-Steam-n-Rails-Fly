@@ -159,7 +159,7 @@ public class ConductorWhistleItem extends TrackTargetingBlockItem {
 
 		if (target instanceof ConductorEntity conductor && conductor.getVehicle() instanceof CarriageContraptionEntity cce) {
 			Train train = cce.getCarriage().train;
-			if (train.owner == player.getUUID() || !CRConfigs.server().conductors.whistleRequiresOwning.get()) {
+			if (player.getUUID().equals(train.owner) || !CRConfigs.server().conductors.whistleRequiresOwning.get()) {
 				bind(stack, train, conductor);
 				player.sendOverlayMessage(Component.translatable("railways.whistle.set"));
 				player.setItemInHand(hand, stack);
