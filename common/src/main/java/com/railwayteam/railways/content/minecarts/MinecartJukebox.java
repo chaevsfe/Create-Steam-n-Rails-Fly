@@ -31,7 +31,6 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
-import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
@@ -211,9 +210,7 @@ public class MinecartJukebox extends MinecartBlock {
     protected void destroy(ServerLevel level, DamageSource source) {
         ItemStack droppedDisc = disc.copy();
         super.destroy(level, source);
-        if (!source.is(DamageTypeTags.IS_EXPLOSION)
-            && level.getGameRules().get(GameRules.ENTITY_DROPS)
-            && !droppedDisc.isEmpty()) {
+        if (level.getGameRules().get(GameRules.ENTITY_DROPS) && !droppedDisc.isEmpty()) {
             spawnAtLocation(level, droppedDisc);
             disc = ItemStack.EMPTY;
         }
