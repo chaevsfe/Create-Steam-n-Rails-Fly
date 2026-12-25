@@ -42,7 +42,7 @@ public abstract class MinecartBlock extends AbstractMinecart {
     return content;
   }
   protected @NotNull Item getDropItem() {
-    return content.getBlock().asItem();
+    return getPickResult().getItem();
   }
 
   /*@Override
