@@ -74,6 +74,9 @@ public class TrackSwitchBlockEntity extends SmartBlockEntity implements Transfor
 
     int exitCount = 0; // client only
 
+    private @Nullable TrackGraphLocation graphLocation;
+    private @Nullable TrackEdge graphEdge;
+
     /**
      * Only for use in ponders
      */
@@ -234,10 +237,27 @@ public class TrackSwitchBlockEntity extends SmartBlockEntity implements Transfor
         return CRBlockPartials.SWITCH_NONE;
     }
 
+    private @Nullable TrackGraphLocation findGraphLocation() {
+        if (graphEdge == null || !edgePoint.hasValidTrack() || findGraphEdge() != graphEdge) {
+            graphLocation = edgePoint.determineGraphLocation();
+            graphEdge = findGraphEdge();
+        }
+        return graphLocation;
+    }
+
+    private @Nullable TrackEdge findGraphEdge() {
+        if (graphLocation == null)
+            return null;
+        TrackGraph graph = graphLocation.graph;
+        if (Create.RAILWAYS.sided(level).trackNetworks.get(graph.id) != graph)
+            return null;
+        return graph.getConnection(graphLocation.edge.map(graph::locateNode));
+    }
+
     void calculateExits(TrackSwitch sw) {
         TrackGraphLocation loc;
         try {
-            loc = edgePoint.determineGraphLocation();
+            loc = findGraphLocation();
         } catch (ClassCastException ignored) { // if we are targeting air, catch the crash
             return;
         }
@@ -422,7 +442,7 @@ public class TrackSwitchBlockEntity extends SmartBlockEntity implements Transfor
             TrackSwitch sw = getSwitch();
             if (sw == null) return;
 
-            TrackGraphLocation loc = edgePoint.determineGraphLocation();
+            TrackGraphLocation loc = findGraphLocation();
             if (loc == null) return;
 
             sw.updateEdges(loc.graph);
